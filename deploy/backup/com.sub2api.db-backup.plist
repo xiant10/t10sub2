@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.sub2api.db-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/sys/sub2api/deploy/backup/backup-db.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>REMOTE</key><string>/Users/sys/backups-mirror/sub2api/</string></dict>
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>0</integer></dict>
+  <key>StandardOutPath</key><string>/Users/sys/backups/sub2api/backup.log</string>
+  <key>StandardErrorPath</key><string>/Users/sys/backups/sub2api/backup.log</string>
+</dict>
+</plist>
