@@ -1107,6 +1107,9 @@ rate_limit:
 # 本地 OAuth 出站传输插件（可选）
 # =============================================================================
 plugins:
+  # Master switch. When false (default) plugin upload, enable and process start are all refused.
+  # 总开关。false（默认）时拒绝上传、启用和启动任何插件进程。
+  enabled: false
   # Empty means {{DATA_DIR}}/plugins, or ./data/plugins when DATA_DIR is unset.
   # 留空时使用 {{DATA_DIR}}/plugins；未设置 DATA_DIR 时使用 ./data/plugins。
   data_dir: ""

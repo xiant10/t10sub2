@@ -75,6 +75,13 @@ func NewPluginManager(repo PluginRepository, encryptor SecretEncryptor, cfg *con
 	}
 }
 
+// ErrPluginsDisabled 表示插件功能被 plugins.enabled=false 关闭（默认）。
+var ErrPluginsDisabled = errors.New("插件功能已禁用（plugins.enabled=false）")
+
+func (m *PluginManager) pluginsEnabled() bool {
+	return m != nil && m.cfg != nil && m.cfg.Plugins.Enabled
+}
+
 func (m *PluginManager) MaxUploadBytes() int64 {
 	if m == nil || m.cfg == nil {
 		return 0
@@ -181,6 +188,9 @@ func (m *PluginManager) Get(ctx context.Context, id int64) (*PluginInstallation,
 }
 
 func (m *PluginManager) Install(ctx context.Context, reader io.Reader, installedBy *int64) (*PluginInstallation, error) {
+	if !m.pluginsEnabled() {
+		return nil, ErrPluginsDisabled
+	}
 	m.operationMu.Lock()
 	defer m.operationMu.Unlock()
 	packageInfo, err := m.installer.Install(ctx, reader, installedBy)
@@ -555,6 +565,9 @@ func verifyLocalPluginBinary(installation *PluginInstallation, root string) erro
 }
 
 func (m *PluginManager) Enable(ctx context.Context, id int64, acceptUntested bool, rolloutPercent int) (*PluginInstallation, error) {
+	if !m.pluginsEnabled() {
+		return nil, ErrPluginsDisabled
+	}
 	m.operationMu.Lock()
 	defer m.operationMu.Unlock()
 	if rolloutPercent < 1 || rolloutPercent > 100 {
@@ -1039,6 +1052,9 @@ func (m *PluginManager) publishRuntimeLocked(installation *PluginInstallation, r
 }
 
 func (m *PluginManager) newRuntime(ctx context.Context, installation *PluginInstallation) (*pluginRuntime, error) {
+	if !m.pluginsEnabled() {
+		return nil, ErrPluginsDisabled
+	}
 	socketDir := filepath.Join(m.installer.RootDir(), "runtime")
 	if err := os.MkdirAll(socketDir, 0o700); err != nil {
 		return nil, err
