@@ -45,7 +45,7 @@ async function bootstrap() {
   appStore.initFromInjectedConfig()
 
   // Set document title immediately after config is loaded
-  if (appStore.siteName && appStore.siteName !== 'Sub2API') {
+  if (appStore.siteName && appStore.siteName !== 'Sub2') {
     document.title = appStore.siteName
   }
   updateFavicon(appStore.siteLogo)
