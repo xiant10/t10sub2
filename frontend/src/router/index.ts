@@ -189,7 +189,8 @@ const routes: RouteRecordRaw[] = [
   // ==================== User Routes ====================
   {
     path: '/',
-    redirect: '/home'
+    // LOCAL PATCH: first page is the login page instead of the landing page.
+    redirect: '/login'
   },
   {
     path: '/dashboard',
