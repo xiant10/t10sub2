@@ -348,7 +348,7 @@ func (r *userRepository) Update(ctx context.Context, userIn *service.User, field
 
 	if fields.AllowedGroups {
 		if err := r.syncUserAllowedGroupsWithClient(txCtx, txClient, updated.ID, userIn.AllowedGroups); err != nil {
-			return err
+			return translatePersistenceError(err, nil, nil)
 		}
 	}
 	// 停用或降级时在同一事务内吊销 MCP 授权，恢复账号或角色后旧授权不会复活。
@@ -1409,7 +1409,7 @@ func (r *userRepository) AddGroupToAllowedGroups(ctx context.Context, userID int
 	if isSQLNoRowsError(err) {
 		return nil
 	}
-	return err
+	return translatePersistenceError(err, nil, nil)
 }
 
 func (r *userRepository) RemoveGroupFromAllowedGroups(ctx context.Context, groupID int64) (int64, error) {

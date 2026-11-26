@@ -182,7 +182,7 @@ func updateProxyAndInvalidateProbeSnapshots(ctx context.Context, client *dbent.C
 		return nil, service.ErrProxyNotFound
 	}
 	if err != nil {
-		return nil, err
+		return nil, translatePersistenceError(err, nil, nil)
 	}
 	if currentIdentity == proxyProbeIdentityFromService(proxyIn) {
 		return updated, nil
@@ -280,7 +280,7 @@ func enqueueProxyProbeAccountChanges(ctx context.Context, exec sqlExecutor, acco
 
 func (r *proxyRepository) Delete(ctx context.Context, id int64) error {
 	_, err := r.client.Proxy.Delete().Where(proxy.IDEQ(id)).Exec(ctx)
-	return err
+	return translatePersistenceError(err, nil, nil)
 }
 
 func (r *proxyRepository) List(ctx context.Context, params pagination.PaginationParams) ([]service.Proxy, *pagination.PaginationResult, error) {

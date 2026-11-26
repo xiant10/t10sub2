@@ -69,9 +69,10 @@ func (s *OpenAIOAuthService) GenerateAuthURL(ctx context.Context, proxyID *int64
 		if err != nil {
 			return nil, infraerrors.Newf(http.StatusBadRequest, "OPENAI_OAUTH_PROXY_NOT_FOUND", "proxy not found: %v", err)
 		}
-		if proxy != nil {
-			proxyURL = proxy.URL()
+		if proxy == nil {
+			return nil, ErrProxyUnavailable
 		}
+		proxyURL = proxy.URL()
 	}
 
 	// Use default redirect URI if not specified
@@ -150,9 +151,10 @@ func (s *OpenAIOAuthService) ExchangeCode(ctx context.Context, input *OpenAIExch
 		if err != nil {
 			return nil, infraerrors.Newf(http.StatusBadRequest, "OPENAI_OAUTH_PROXY_NOT_FOUND", "proxy not found: %v", err)
 		}
-		if proxy != nil {
-			proxyURL = proxy.URL()
+		if proxy == nil {
+			return nil, ErrProxyUnavailable
 		}
+		proxyURL = proxy.URL()
 	}
 
 	// Use redirect URI from session or input
@@ -344,12 +346,9 @@ func (s *OpenAIOAuthService) RefreshAccountToken(ctx context.Context, account *A
 		return nil, infraerrors.New(http.StatusBadRequest, "OPENAI_OAUTH_INVALID_ACCOUNT_TYPE", "account is not an OAuth account")
 	}
 
-	var proxyURL string
-	if account.ProxyID != nil && s.proxyRepo != nil {
-		proxy, err := s.proxyRepo.GetByID(ctx, *account.ProxyID)
-		if err == nil && proxy != nil {
-			proxyURL = proxy.URL()
-		}
+	proxyURL, err := proxyURLByID(ctx, s.proxyRepo, account.ProxyID)
+	if err != nil {
+		return nil, err
 	}
 
 	accessToken := account.GetCredential("access_token")

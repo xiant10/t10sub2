@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
@@ -217,7 +218,7 @@ func vertexServiceAccountProxyURL(account *Account) string {
 }
 
 func newVertexServiceAccountHTTPClient(proxyURL string) (*http.Client, error) {
-	proxyURL = strings.TrimSpace(proxyURL)
+	proxyURL = strings.TrimSpace(egress.Resolve(proxyURL))
 	if proxyURL == "" {
 		return servertiming.InstrumentClient(&http.Client{Timeout: 15 * time.Second}), nil
 	}

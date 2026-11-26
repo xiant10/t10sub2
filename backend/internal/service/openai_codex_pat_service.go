@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
 )
@@ -44,7 +45,7 @@ func (s *OpenAIOAuthService) ValidateCodexPersonalAccessToken(ctx context.Contex
 	}
 
 	client, err := httpclient.GetClient(httpclient.Options{
-		ProxyURL:              proxyURL,
+		ProxyURL:              egress.Resolve(proxyURL),
 		Timeout:               20 * time.Second,
 		ResponseHeaderTimeout: 15 * time.Second,
 	})

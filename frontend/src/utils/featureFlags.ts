@@ -140,6 +140,17 @@ export const FeatureFlags = {
     mode: 'opt-in',
     label: 'MCP',
   }),
+  // Read-only: enabled by the deployment's gateway.egress.hub.enabled.
+  egressGateways: defineFlag({
+    key: 'egress_gateways_enabled',
+    mode: 'opt-in',
+    label: 'Egress gateways',
+  }),
+  userAccounts: defineFlag({
+    key: 'user_accounts_enabled',
+    mode: 'opt-in',
+    label: 'User accounts',
+  }),
 } as const
 
 export type RegisteredFeatureFlag = keyof typeof FeatureFlags

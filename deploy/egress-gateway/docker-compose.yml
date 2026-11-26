@@ -1,0 +1,36 @@
+# Run on the remote host:  docker compose --env-file .env up -d --build
+services:
+  egress-gateway:
+    build:
+      context: ../..
+      dockerfile: deploy/egress-gateway/Dockerfile
+    container_name: sub2api-egress-gateway
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "[ -n \"$$EGRESS_HUB_URL\" ] || wget -qO- http://127.0.0.1:8443/healthz || wget --no-check-certificate -qO- https://127.0.0.1:8443/healthz"]
+      interval: 30s
+      timeout: 5s
+    stop_grace_period: 70s # longer than EGRESS_DRAIN_TIMEOUT
+    ports:
+      - "${EGRESS_BIND:-127.0.0.1}:8443:8443"
+    volumes:
+      - ./certs:/certs:ro
+      - state:/var/lib/egress-gateway # device key
+    environment:
+      EGRESS_HUB_URL: ${EGRESS_HUB_URL:-}
+      EGRESS_DEVICE: ${EGRESS_DEVICE:-}
+      EGRESS_JOIN_TOKEN: ${EGRESS_JOIN_TOKEN:-}
+      EGRESS_USERNAME: ${EGRESS_USERNAME:-}
+      EGRESS_PASSWORD: ${EGRESS_PASSWORD:-}
+      EGRESS_ALLOWED_HOSTS: ${EGRESS_ALLOWED_HOSTS:?required}
+      EGRESS_TLS_CERT: ${EGRESS_TLS_CERT:-}
+      EGRESS_TLS_KEY: ${EGRESS_TLS_KEY:-}
+      EGRESS_ALLOW_PLAINTEXT: ${EGRESS_ALLOW_PLAINTEXT:-}
+      EGRESS_IDLE_TIMEOUT: ${EGRESS_IDLE_TIMEOUT:-15m}
+      EGRESS_DRAIN_TIMEOUT: ${EGRESS_DRAIN_TIMEOUT:-60s}
+
+volumes:
+  state:

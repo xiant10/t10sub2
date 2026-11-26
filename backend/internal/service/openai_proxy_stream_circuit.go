@@ -3,9 +3,11 @@ package service
 import (
 	"context"
 	"errors"
+	"net/url"
 	"sync"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
 	"go.uber.org/zap"
 )
@@ -231,6 +233,13 @@ func (c *openAIProxyStreamCircuit) ensureCapacityLocked(now time.Time) {
 func openAIProxyStreamCircuitProxyID(account *Account) (int64, bool) {
 	if account == nil || account.Platform != PlatformOpenAI || account.ProxyID == nil || *account.ProxyID <= 0 {
 		return 0, false
+	}
+	// A hub gateway carries every connection separately, so independent cuts are
+	// normal there. The hub itself knows when the gateway is down.
+	if account.Proxy != nil {
+		if u, err := url.Parse(account.Proxy.URL()); err == nil && egress.IsManaged(u) {
+			return 0, false
+		}
 	}
 	return *account.ProxyID, true
 }

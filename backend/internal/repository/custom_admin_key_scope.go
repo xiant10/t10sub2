@@ -283,7 +283,7 @@ func (r *accountRepository) ScopedAdminCodexCandidates(ctx context.Context, iden
 			if err := json.Unmarshal(rows[0].Credentials, &credentials); err != nil {
 				return nil, err
 			}
-			return []service.Account{{ID: rows[0].ID, Credentials: credentials}}, nil
+			return []service.Account{{ID: rows[0].ID, Credentials: openCredentials(credentials)}}, nil
 		}
 	}
 	return []service.Account{}, nil
@@ -330,7 +330,7 @@ func scopedCodexIdentityPredicates(identity service.ScopedCodexIdentity) []dbpre
 		}
 	}
 	if !identity.AgentIdentity && token != "" {
-		predicates = append(predicates, match(access+" = ?", token))
+		predicates = append(predicates, match(access+" = ?", sealCredential("access_token", token)))
 	}
 	if accountID != "" && (identity.AgentIdentity || !identity.AccessTokenOnly) {
 		if userID == "" {

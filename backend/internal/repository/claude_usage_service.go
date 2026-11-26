@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
 	"github.com/Wei-Shaw/sub2api/internal/service"
@@ -77,7 +78,7 @@ func (s *claudeUsageService) FetchUsageWithOptions(ctx context.Context, opts *se
 	} else {
 		// 不启用 TLS 指纹，使用普通 HTTP 客户端
 		client, err := httpclient.GetClient(httpclient.Options{
-			ProxyURL:           opts.ProxyURL,
+			ProxyURL:           egress.Resolve(opts.ProxyURL),
 			Timeout:            30 * time.Second,
 			ValidateResolvedIP: true,
 			AllowPrivateHosts:  s.allowPrivateHosts,

@@ -289,6 +289,10 @@ export interface PublicSettings {
   allow_user_view_error_requests?: boolean
   /** True when the deployment configures MCP_PUBLIC_URL; MCP is disabled otherwise. */
   mcp_enabled?: boolean
+  /** gateway.egress.hub.enabled: users may run their own egress gateways. */
+  egress_gateways_enabled?: boolean
+  /** gateway.egress.hub.accounts_enabled: users may add accounts of their own. */
+  user_accounts_enabled?: boolean
 }
 
 export interface AuthResponse {

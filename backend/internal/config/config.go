@@ -16,6 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/sysutil"
 	"github.com/spf13/viper"
 	"golang.org/x/net/http/httpguts"
@@ -68,6 +70,14 @@ const DefaultUpstreamResponseReadMaxBytes int64 = 128 * 1024 * 1024
 // 可通过 gateway.models_list_read_max_bytes 配置项覆盖。
 const DefaultModelsListReadMaxBytes int64 = 8 * 1024 * 1024
 
+// CredentialsConfig controls how provider secrets are stored.
+type CredentialsConfig struct {
+	// EncryptionKey encrypts provider secrets in the database and in Redis: 64 hex
+	// characters (openssl rand -hex 32). Without it secrets are stored plain. Losing
+	// it loses every stored credential.
+	EncryptionKey string `mapstructure:"encryption_key"`
+}
+
 type Config struct {
 	Server                  ServerConfig                  `mapstructure:"server"`
 	Log                     LogConfig                     `mapstructure:"log"`
@@ -81,6 +91,7 @@ type Config struct {
 	Ops                     OpsConfig                     `mapstructure:"ops"`
 	JWT                     JWTConfig                     `mapstructure:"jwt"`
 	Totp                    TotpConfig                    `mapstructure:"totp"`
+	Credentials             CredentialsConfig             `mapstructure:"credentials"`
 	WebAuthn                WebAuthnConfig                `mapstructure:"webauthn"`
 	LinuxDo                 LinuxDoConnectConfig          `mapstructure:"linuxdo_connect"`
 	WeChat                  WeChatConnectConfig           `mapstructure:"wechat_connect"`
@@ -1049,8 +1060,61 @@ const (
 	ImageConcurrencyOverflowModeWait   = "wait"
 )
 
+// GatewayEgressConfig routes provider calls through remote tunnel gateways.
+type GatewayEgressConfig struct {
+	// ProxyURL is the gateway, e.g. https://user:pass@gw.example.com:8443. Empty disables it.
+	ProxyURL string `mapstructure:"proxy_url"`
+	// BypassHosts are called directly: exact hostnames or *.suffix.
+	BypassHosts []string `mapstructure:"bypass_hosts"`
+	// RequireProxy refuses provider calls that have neither an account proxy nor ProxyURL.
+	RequireProxy bool `mapstructure:"require_proxy"`
+	// Hub accepts gateways that dial out to sub2api.
+	Hub GatewayEgressHubConfig `mapstructure:"hub"`
+}
+
+// GatewayEgressHubConfig lists the gateways that may connect to the tunnel hub.
+type GatewayEgressHubConfig struct {
+	// Enabled lets console users run their own gateways.
+	Enabled bool `mapstructure:"enabled"`
+	// AccountsEnabled lets users add accounts of their own, pinned to their gateways.
+	AccountsEnabled bool `mapstructure:"accounts_enabled"`
+	// PrivateRateMultiplier is the billing rate of a user's own accounts.
+	PrivateRateMultiplier float64 `mapstructure:"private_rate_multiplier"`
+	// Image is the gateway's container image, shown to users.
+	Image string `mapstructure:"image"`
+	// MaxPerUser is the number of gateways one user may have.
+	MaxPerUser int `mapstructure:"max_per_user"`
+	// PortBase is the first of 10000 loopback ports for users' gateways.
+	PortBase int `mapstructure:"port_base"`
+	// Devices are gateways of the operator: "id:port:public-key:password".
+	Devices []string `mapstructure:"devices"`
+}
+
+func (c GatewayEgressHubConfig) validate() error {
+	if _, err := egresstunnel.ParseDevices(c.Devices); err != nil {
+		return err
+	}
+	if !c.Enabled {
+		return nil
+	}
+	if c.MaxPerUser < 1 || c.MaxPerUser > 100 {
+		return fmt.Errorf("max_per_user must be between 1 and 100")
+	}
+	if c.PortBase < 1024 || c.PortBase > 55000 {
+		return fmt.Errorf("port_base must be between 1024 and 55000")
+	}
+	return nil
+}
+
+// Options converts the settings for the egress package.
+func (c GatewayEgressConfig) Options() egress.Options {
+	return egress.Options{ProxyURL: c.ProxyURL, BypassHosts: c.BypassHosts, RequireProxy: c.RequireProxy}
+}
+
 // GatewayConfig API网关相关配置
 type GatewayConfig struct {
+	// Egress is the default egress gateway; an account's own proxy takes precedence.
+	Egress GatewayEgressConfig `mapstructure:"egress"`
 	// MinOutputTokens is the minimum max_output_tokens used when
 	// converting Chat Completions or Anthropic requests to Responses.
 	MinOutputTokens int `mapstructure:"min_output_tokens"`
@@ -2425,6 +2489,7 @@ func setDefaults() {
 
 	// TOTP
 	viper.SetDefault("totp.encryption_key", "")
+	viper.SetDefault("credentials.encryption_key", "")
 
 	// Default
 	// Admin credentials are created via the setup flow (web wizard / CLI / AUTO_SETUP).
@@ -2757,6 +2822,16 @@ func setEnvReachableDefaults() {
 	viper.SetDefault("gateway.session_idle_timeout_minutes", 0)
 	viper.SetDefault("gateway.user_message_queue.mode", "")
 	viper.SetDefault("update.proxy_url", "")
+	viper.SetDefault("gateway.egress.proxy_url", "")
+	viper.SetDefault("gateway.egress.bypass_hosts", []string{})
+	viper.SetDefault("gateway.egress.require_proxy", false)
+	viper.SetDefault("gateway.egress.hub.enabled", false)
+	viper.SetDefault("gateway.egress.hub.accounts_enabled", false)
+	viper.SetDefault("gateway.egress.hub.private_rate_multiplier", 1.0)
+	viper.SetDefault("gateway.egress.hub.image", "ghcr.io/xiant10/sub2api-egress-gateway:latest")
+	viper.SetDefault("gateway.egress.hub.max_per_user", 3)
+	viper.SetDefault("gateway.egress.hub.port_base", 20000)
+	viper.SetDefault("gateway.egress.hub.devices", []string{})
 
 	// sticky_escape_enabled is the one exception to the zero-value rule: its
 	// effective default is true, applied post-unmarshal via a viper.IsSet guard.
@@ -2819,6 +2894,27 @@ func setEnvReachableDefaults() {
 func (c *Config) Validate() error {
 	if c.Gateway.MinOutputTokens < 16 {
 		return fmt.Errorf("gateway.min_output_tokens must be at least 16")
+	}
+	if err := egress.Validate(c.Gateway.Egress.Options()); err != nil {
+		return fmt.Errorf("gateway.egress: %w", err)
+	}
+	if err := c.Gateway.Egress.Hub.validate(); err != nil {
+		return fmt.Errorf("gateway.egress.hub: %w", err)
+	}
+	if c.Gateway.Egress.Hub.AccountsEnabled {
+		// Other people's credentials: none of these is optional.
+		switch {
+		case !c.Gateway.Egress.Hub.Enabled:
+			return fmt.Errorf("gateway.egress.hub.accounts_enabled needs gateway.egress.hub.enabled")
+		case !c.Gateway.Egress.RequireProxy:
+			return fmt.Errorf("gateway.egress.hub.accounts_enabled needs gateway.egress.require_proxy")
+		case strings.TrimSpace(c.Credentials.EncryptionKey) == "":
+			return fmt.Errorf("gateway.egress.hub.accounts_enabled needs credentials.encryption_key")
+		case c.RunMode == RunModeSimple:
+			return fmt.Errorf("gateway.egress.hub.accounts_enabled does not work in simple mode")
+		case c.Gateway.Egress.Hub.PrivateRateMultiplier <= 0:
+			return fmt.Errorf("gateway.egress.hub.private_rate_multiplier must be positive")
+		}
 	}
 	forwardedClientIPHeaders, err := NormalizeForwardedClientIPHeaders(c.Security.ForwardedClientIPHeaders)
 	if err != nil {

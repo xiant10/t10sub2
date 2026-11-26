@@ -278,6 +278,30 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/gateways',
+    name: 'EgressGateways',
+    component: () => import('@/views/user/EgressGatewaysView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'My Gateways',
+      titleKey: 'egressGateways.title',
+      descriptionKey: 'egressGateways.description'
+    }
+  },
+  {
+    path: '/accounts',
+    name: 'UserAccounts',
+    component: () => import('@/views/user/UserAccountsView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'My Accounts',
+      titleKey: 'userAccounts.title',
+      descriptionKey: 'userAccounts.description'
+    }
+  },
+  {
     path: '/settings/mcp',
     name: 'MCP',
     component: () => import('@/views/user/MCPView.vue'),

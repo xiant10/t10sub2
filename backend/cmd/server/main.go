@@ -4,9 +4,11 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	_ "embed"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -18,7 +20,10 @@ import (
 	_ "github.com/Wei-Shaw/sub2api/ent/runtime"
 	"github.com/Wei-Shaw/sub2api/internal/config"
 	"github.com/Wei-Shaw/sub2api/internal/handler"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/Wei-Shaw/sub2api/internal/repository"
 	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
 	"github.com/Wei-Shaw/sub2api/internal/setup"
 	"github.com/Wei-Shaw/sub2api/internal/web"
@@ -59,10 +64,18 @@ func main() {
 	// Parse command line flags
 	setupMode := flag.Bool("setup", false, "Run setup wizard in CLI mode")
 	showVersion := flag.Bool("version", false, "Show version information")
+	credentials := flag.String("credentials", "", "Stored provider secrets: 'status', or 'decrypt' (stop the server first)")
 	flag.Parse()
 
 	if *showVersion {
 		log.Printf("Sub2API %s (commit: %s, built: %s)\n", Version, Commit, Date)
+		return
+	}
+
+	if *credentials != "" {
+		if err := runCredentialsCommand(*credentials); err != nil {
+			log.Fatalf("Credentials: %v", err)
+		}
 		return
 	}
 
@@ -143,6 +156,22 @@ func runMainServer() {
 		log.Println("⚠️  WARNING: Running in SIMPLE mode - billing and quota checks are DISABLED")
 	}
 
+	if err := egress.Configure(cfg.Gateway.Egress.Options()); err != nil {
+		log.Fatalf("Failed to configure egress gateway: %v", err)
+	}
+	if egress.Enabled() {
+		if addr := egress.Display(); addr != "" {
+			log.Printf("Provider calls without an account proxy use egress gateway %s", addr)
+		} else {
+			log.Println("Provider calls without an account proxy are refused (gateway.egress.require_proxy)")
+		}
+	}
+
+	hub, err := startEgressHub(cfg.Gateway.Egress.Hub)
+	if err != nil {
+		log.Fatalf("Failed to start egress hub: %v", err)
+	}
+
 	buildInfo := handler.BuildInfo{
 		Version:   Version,
 		BuildType: BuildType,
@@ -153,6 +182,17 @@ func runMainServer() {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
 	defer app.Cleanup()
+	if hub != nil {
+		defer hub.Close()
+		app.Server.Handler = hub.Wrap(app.Server.Handler)
+		if err := app.Egress.Start(context.Background(), hub); err != nil {
+			log.Fatalf("Failed to start egress gateways: %v", err)
+		}
+	}
+	// Before the first request: private accounts must be known.
+	if err := app.UserAccounts.Start(context.Background()); err != nil {
+		log.Fatalf("Failed to load account owners: %v", err)
+	}
 	if app.PluginManager != nil {
 		if err := app.PluginManager.Start(context.Background()); err != nil {
 			log.Printf("Plugin manager started in degraded state: %v", err)
@@ -192,4 +232,56 @@ func runMainServer() {
 	}
 
 	log.Println("Server exited")
+}
+
+// startEgressHub opens the proxy ports of the configured gateways. It returns nil
+// when there are none and users may not run their own.
+func startEgressHub(cfg config.GatewayEgressHubConfig) (*egresstunnel.Hub, error) {
+	devices, err := egresstunnel.ParseDevices(cfg.Devices)
+	if err != nil || (len(devices) == 0 && !cfg.Enabled) {
+		return nil, err
+	}
+	hub := egresstunnel.NewHub(egresstunnel.Settings{}, nil)
+	for _, d := range devices {
+		if err := hub.Add(d); err != nil {
+			hub.Close()
+			return nil, err
+		}
+		log.Printf("Egress gateway %s: proxy at http://%s", d.ID, d.Addr())
+	}
+	egress.SetManaged(hub.Lookup)
+	return hub, nil
+}
+
+// runCredentialsCommand reports on stored provider secrets or undoes their
+// encryption. Encrypting happens at startup when a key is configured.
+func runCredentialsCommand(command string) error {
+	cfg, err := config.LoadForBootstrap()
+	if err != nil {
+		return err
+	}
+	db, err := sql.Open("postgres", cfg.Database.DSNWithTimezone(cfg.Timezone))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = db.Close() }()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	switch command {
+	case "status":
+	case "decrypt":
+		n, err := repository.DecryptStoredCredentials(ctx, db, cfg.Credentials.EncryptionKey)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("decrypted %d accounts; remove CREDENTIALS_ENCRYPTION_KEY before starting the server\n", n)
+	default:
+		return fmt.Errorf("unknown command %q (status, decrypt)", command)
+	}
+	st, err := repository.GetCredentialEncryptionStatus(ctx, db)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("accounts with plain secrets: %d, with encrypted secrets: %d, key ids: %v\n", st.PlainAccounts, st.EncryptedAccounts, st.KeyIDs)
+	return nil
 }

@@ -82,7 +82,7 @@ func (r *accountRepository) ListOpenCodeGoUsageGroupAccounts(ctx context.Context
 			AND `+opencodeGoUsageEligibleSQL+`
 			AND credentials ->> 'api_key' = ANY($1)
 		ORDER BY id
-	`, pq.Array(keys))
+	`, pq.Array(sealAPIKeys(keys)))
 	if err != nil {
 		return nil, err
 	}
@@ -260,7 +260,7 @@ func (r *accountRepository) updateOpenCodeGoUsageGroup(
 				AND `+opencodeGoUsageEligibleSQL+`
 				AND credentials ->> 'api_key' = $2
 				AND id = ANY($3)
-		`, string(encoded), apiKey, pq.Array(memberIDs))
+		`, string(encoded), sealAPIKey(apiKey), pq.Array(memberIDs))
 		if err != nil {
 			return err
 		}
@@ -297,7 +297,7 @@ func lockOpenCodeGoUsageGroup(
 	account *service.Account,
 	apiKey string,
 ) ([]lockedOpenCodeGoUsageMember, error) {
-	credentials, err := json.Marshal(normalizeJSONMap(account.Credentials))
+	credentials, err := json.Marshal(sealCredentials(account.Credentials))
 	if err != nil {
 		return nil, err
 	}
@@ -321,7 +321,7 @@ func lockOpenCodeGoUsageGroup(
 			AND credentials ->> 'api_key' = $1
 		ORDER BY id
 		FOR NO KEY UPDATE
-	`, apiKey, account.ID, account.Platform, account.Type, string(credentials), proxyID)
+	`, sealAPIKey(apiKey), account.ID, account.Platform, account.Type, string(credentials), proxyID)
 	if err != nil {
 		return nil, err
 	}

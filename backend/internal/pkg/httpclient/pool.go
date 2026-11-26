@@ -23,6 +23,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
@@ -136,6 +137,8 @@ func buildTransport(opts Options) (*http.Transport, error) {
 		return transport, nil
 	}
 
+	// SOCKS proxies replace this DialContext below.
+	transport.DialContext = egress.DialContext(parsed, transport.DialContext)
 	if err := proxyutil.ConfigureTransportProxy(transport, parsed); err != nil {
 		return nil, err
 	}

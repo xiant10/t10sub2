@@ -45,8 +45,8 @@ func (s *GeminiMessagesCompatService) handleUpstreamTransportError(ctx context.C
 		return err
 	}
 
-	if classifyUpstreamTransportError(err).Persistent {
-		tempUnscheduleAccountForTransportError(ctx, s.accountRepo, account, safeErr)
+	if class := classifyUpstreamTransportError(err); class.Persistent {
+		tempUnscheduleAccountForTransportError(ctx, s.accountRepo, account, safeErr, class.Cooldown)
 	}
 
 	return &UpstreamFailoverError{

@@ -289,6 +289,34 @@ gateway:
   # Maximum TTL (seconds) a Gemini explicit context cache may be created or extended to (default: 86400)
   # Gemini 显式上下文缓存单次可设置的最长有效期（秒，默认 86400）；存储费在创建/延长请求中一次性收取
   gemini_cached_content_max_ttl_seconds: 86400
+  # Default egress gateway for provider calls (see deploy/egress-gateway/README.md).
+  # An account's own proxy takes precedence. No direct fallback if it is down.
+  # 上游调用的默认出口网关；账号自身代理优先，网关不可用时不会回退直连。
+  egress:
+    # http(s) CONNECT proxy, e.g. "https://sub2api:PASSWORD@gw.example.com:8443". Empty = disabled.
+    proxy_url: ""
+    # Hosts called directly: exact names or "*.suffix". Loopback/private IPs always are.
+    bypass_hosts: []
+    # Refuse provider calls that have no account proxy (and no proxy_url) instead of
+    # sending them direct. Use it when every account is pinned to its own gateway.
+    # 账号没有代理且未配置默认网关时拒绝上游调用，而不是直连。
+    require_proxy: false
+    # Gateways that dial out to sub2api: "id:port:public-key:password". Each becomes
+    # an HTTP proxy on 127.0.0.1:port. See deploy/egress-gateway/README.md, section C.
+    # 主动连入的出口网关，每个在 127.0.0.1:port 提供一个 HTTP 代理。
+    hub:
+      # Let console users run their own gateways (page "My gateways").
+      # 允许用户在控制台添加自己的网关。
+      enabled: false
+      # Let users add accounts of their own, private to them. Needs enabled,
+      # require_proxy and credentials.encryption_key.
+      # 允许用户添加仅本人可用的账号。
+      accounts_enabled: false
+      private_rate_multiplier: 1.0 # billing rate of a user's own accounts
+      image: "ghcr.io/xiant10/sub2api-egress-gateway:latest"
+      max_per_user: 3
+      port_base: 20000 # first of 10000 loopback ports
+      devices: []
   # Connection pool isolation strategy:
   # 连接池隔离策略：
   # - proxy: Isolate by proxy, same proxy shares connection pool (suitable for few proxies, many accounts)
@@ -1358,3 +1386,11 @@ image_storage:
   presign_expiry_hours: 24
   # 当上游返回的是图片 url 时，下载该图片再转存的字节上限（默认 32MB）
   max_download_bytes: 33554432
+
+# Encrypts provider secrets in the database and Redis: 64 hex characters
+# (openssl rand -hex 32). Existing secrets are encrypted at the next start. Keep a
+# copy away from the database: losing the key loses every stored credential. Undo:
+# stop the server, then run it once with -credentials decrypt.
+# 加密数据库与 Redis 中的上游凭证；密钥丢失将无法恢复任何已存凭证。
+credentials:
+  encryption_key: ""

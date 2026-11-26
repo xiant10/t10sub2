@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/tidwall/gjson"
 	"golang.org/x/sync/singleflight"
@@ -309,7 +310,7 @@ func (s *CNProviderBalanceService) resolveProxyURL(ctx context.Context, account 
 			return proxy.URL()
 		}
 	}
-	return ""
+	return egress.BlockedProxyURL
 }
 
 // cnBalanceURL 解析账号的余额端点。

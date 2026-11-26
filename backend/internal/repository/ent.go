@@ -142,6 +142,12 @@ func InitEnt(cfg *config.Config) (*ent.Client, *sql.DB, error) {
 		return nil, nil, err
 	}
 
+	// Before anything reads an account.
+	if err := PrepareCredentialEncryption(migrationCtx, drv.DB(), cfg.Credentials.EncryptionKey); err != nil {
+		_ = drv.Close()
+		return nil, nil, err
+	}
+
 	// 创建 Ent 客户端，绑定到已配置的数据库驱动。
 	client := ent.NewClient(ent.Driver(drv))
 

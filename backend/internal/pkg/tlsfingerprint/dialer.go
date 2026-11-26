@@ -11,9 +11,16 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	utls "github.com/refraction-networking/utls"
 	"golang.org/x/net/proxy"
+)
+
+const (
+	proxyDialTimeout         = 10 * time.Second
+	proxyTLSHandshakeTimeout = 10 * time.Second
 )
 
 // Profile contains TLS fingerprint configuration.
@@ -197,15 +204,18 @@ func (d *HTTPProxyDialer) DialTLSContext(ctx context.Context, network, addr stri
 		}
 	}
 
-	dialer := &net.Dialer{}
-	conn, err := dialer.DialContext(ctx, "tcp", proxyAddr)
+	dialer := &net.Dialer{Timeout: proxyDialTimeout}
+	conn, err := egress.DialContext(d.proxyURL, dialer.DialContext)(ctx, "tcp", proxyAddr)
 	if err != nil {
 		slog.Debug("tls_fingerprint_http_proxy_connect_failed", "error", err)
 		return nil, fmt.Errorf("connect to proxy: %w", err)
 	}
 	slog.Debug("tls_fingerprint_http_proxy_connected", "proxy_addr", proxyAddr)
 
-	// Step 2: Send CONNECT request to establish tunnel
+	// Step 2: Send CONNECT request to establish tunnel. The read is bounded by
+	// egress.ConnectTimeout; closing the connection makes it honour ctx as well.
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stop()
 	req := &http.Request{
 		Method: "CONNECT",
 		URL:    &url.URL{Opaque: addr},
@@ -234,6 +244,9 @@ func (d *HTTPProxyDialer) DialTLSContext(ctx context.Context, network, addr stri
 	if err != nil {
 		_ = conn.Close()
 		slog.Debug("tls_fingerprint_http_proxy_read_response_failed", "error", err)
+		if ctx.Err() != nil {
+			return nil, fmt.Errorf("read CONNECT response: %w", ctx.Err())
+		}
 		return nil, fmt.Errorf("read CONNECT response: %w", err)
 	}
 	// CONNECT response has no body; do not defer resp.Body.Close() as it wraps the
@@ -246,7 +259,14 @@ func (d *HTTPProxyDialer) DialTLSContext(ctx context.Context, network, addr stri
 	}
 	slog.Debug("tls_fingerprint_http_proxy_tunnel_established")
 
-	// Step 4: Perform TLS handshake on the tunnel with utls fingerprint
+	if !stop() {
+		return nil, fmt.Errorf("proxy CONNECT: %w", context.Cause(ctx))
+	}
+
+	// Step 4: Perform TLS handshake on the tunnel with utls fingerprint.
+	// http.Transport.TLSHandshakeTimeout does not cover DialTLSContext.
+	ctx, cancel := context.WithTimeout(ctx, proxyTLSHandshakeTimeout)
+	defer cancel()
 	return performTLSHandshake(ctx, conn, d.profile, addr)
 }
 

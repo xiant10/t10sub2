@@ -27,6 +27,8 @@ import (
 	"golang.org/x/net/http2"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/accountowner"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
@@ -204,6 +206,15 @@ func (s *httpUpstreamService) Do(req *http.Request, proxyURL string, accountID i
 	if err := s.validateRequestHost(req); err != nil {
 		return nil, err
 	}
+	if req != nil {
+		if err := accountowner.Check(req.Context(), accountID); err != nil {
+			return nil, err
+		}
+	}
+	proxyURL, viaGateway, err := egressProxyForRequest(proxyURL, req)
+	if err != nil {
+		return nil, err
+	}
 	profile := service.HTTPUpstreamProfileDefault
 	if req != nil {
 		profile = service.HTTPUpstreamProfileFromContext(req.Context())
@@ -224,6 +235,9 @@ func (s *httpUpstreamService) Do(req *http.Request, proxyURL string, accountID i
 		// 请求失败，立即减少计数
 		atomic.AddInt64(&entry.inFlight, -1)
 		atomic.StoreInt64(&entry.lastUsed, time.Now().UnixNano())
+		if viaGateway {
+			err = &egress.GatewayError{Err: err}
+		}
 		return nil, err
 	}
 	s.recordOpenAIHTTP2Success(profile, entry.protocolMode, entry.proxyKey)
@@ -251,6 +265,15 @@ func (s *httpUpstreamService) DoWithTLS(req *http.Request, proxyURL string, acco
 	if req != nil && req.URL != nil && strings.EqualFold(req.URL.Scheme, "http") {
 		return s.Do(req, proxyURL, accountID, accountConcurrency)
 	}
+	if req != nil {
+		if err := accountowner.Check(req.Context(), accountID); err != nil {
+			return nil, err
+		}
+	}
+	proxyURL, viaGateway, err := egressProxyForRequest(proxyURL, req)
+	if err != nil {
+		return nil, err
+	}
 	applyGrokCLIProxyHeaders(req)
 	upstreamProfile := service.HTTPUpstreamProfileDefault
 	if req != nil {
@@ -262,8 +285,8 @@ func (s *httpUpstreamService) DoWithTLS(req *http.Request, proxyURL string, acco
 		targetHost = req.URL.Host
 	}
 	proxyInfo := "direct"
-	if proxyURL != "" {
-		proxyInfo = proxyURL
+	if parsed, parseErr := url.Parse(proxyURL); parseErr == nil && parsed.Host != "" {
+		proxyInfo = parsed.Redacted()
 	}
 	slog.Debug("tls_fingerprint_enabled", "account_id", accountID, "target", targetHost, "proxy", proxyInfo, "profile", profile.Name)
 
@@ -284,6 +307,9 @@ func (s *httpUpstreamService) DoWithTLS(req *http.Request, proxyURL string, acco
 		atomic.AddInt64(&entry.inFlight, -1)
 		atomic.StoreInt64(&entry.lastUsed, time.Now().UnixNano())
 		slog.Debug("tls_fingerprint_request_failed", "account_id", accountID, "error", err)
+		if viaGateway {
+			err = &egress.GatewayError{Err: err}
+		}
 		return nil, err
 	}
 
@@ -293,6 +319,16 @@ func (s *httpUpstreamService) DoWithTLS(req *http.Request, proxyURL string, acco
 	})
 
 	return resp, nil
+}
+
+// egressProxyForRequest applies the default egress gateway when the account has
+// no proxy of its own.
+func egressProxyForRequest(proxyURL string, req *http.Request) (resolved string, viaGateway bool, err error) {
+	if req == nil || strings.TrimSpace(proxyURL) != "" {
+		return proxyURL, false, nil
+	}
+	resolved, err = egress.ProxyForURL("", req.URL)
+	return resolved, resolved != "", err
 }
 
 func (s *httpUpstreamService) upstreamDrainTimeout() time.Duration {
@@ -1090,7 +1126,9 @@ func (s *httpUpstreamService) resolveProtocolMode(profile service.HTTPUpstreamPr
 	if scheme != "http" && scheme != "https" {
 		return upstreamProtocolModeOpenAIH2
 	}
-	if settings.allowProxyFallbackToHTTP1 && s.isOpenAIHTTP2FallbackActive(proxyKey) {
+	// Our own tunnels copy bytes, so an HTTP/2 error is never the proxy's doing:
+	// keep the protocol a direct call would use.
+	if settings.allowProxyFallbackToHTTP1 && !egress.IsTunnel(parsedProxy) && s.isOpenAIHTTP2FallbackActive(proxyKey) {
 		return upstreamProtocolModeOpenAIH1Fallback
 	}
 	return upstreamProtocolModeOpenAIH2
@@ -1189,6 +1227,9 @@ func (s *httpUpstreamService) recordOpenAIHTTP2Failure(profile service.HTTPUpstr
 		return
 	}
 	if !isHTTPProxyKey(proxyKey) || !isOpenAIHTTP2CompatibilityError(err) {
+		return
+	}
+	if parsed, parseErr := url.Parse(proxyKey); parseErr == nil && egress.IsTunnel(parsed) {
 		return
 	}
 	state := s.getOrCreateOpenAIHTTP2FallbackState(proxyKey)
@@ -1418,6 +1459,10 @@ func buildUpstreamTransport(settings poolSettings, proxyURL *url.URL, protocolMo
 		// 显式禁用 HTTP/2，确保代理不兼容场景回退到 HTTP/1.1。
 		transport.ForceAttemptHTTP2 = false
 		transport.TLSNextProto = make(map[string]func(string, *tls.Conn) http.RoundTripper)
+	}
+	if proxyURL != nil {
+		// SOCKS proxies replace this DialContext below.
+		transport.DialContext = egress.DialContext(proxyURL, transport.DialContext)
 	}
 	if err := proxyutil.ConfigureTransportProxy(transport, proxyURL); err != nil {
 		return nil, err

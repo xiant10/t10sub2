@@ -17,6 +17,11 @@ func RegisterUserRoutes(
 	settingService *service.SettingService,
 	panelRateLimiter *middleware.PanelRateLimiter,
 ) {
+	if h.EgressGateway != nil {
+		// Called by the gateway program; the single-use token is the credential.
+		v1.POST("/egress/enroll", panelRateLimiter.PublicIP(), h.EgressGateway.Enroll)
+	}
+
 	authenticated := v1.Group("")
 	authenticated.Use(gin.HandlerFunc(jwtAuth))
 	authenticated.Use(middleware.BackendModeUserGuard(settingService))
@@ -35,6 +40,22 @@ func RegisterUserRoutes(
 				user.DELETE("/mcp/grants/:id", h.MCPOAuth.RevokeGrant)
 				user.GET("/mcp/authorize", h.MCPOAuth.Preview)
 				user.POST("/mcp/authorize", h.MCPOAuth.Decide)
+			}
+			if h.EgressGateway != nil {
+				gateways := user.Group("/egress-gateways")
+				gateways.GET("", h.EgressGateway.List)
+				gateways.POST("/enrollments", h.EgressGateway.CreateEnrollment)
+				gateways.PUT("/:id", h.EgressGateway.Update)
+				gateways.POST("/:id/measure", panelRateLimiter.Heavy(), h.EgressGateway.Measure)
+				gateways.DELETE("/:id", h.EgressGateway.Revoke)
+			}
+			if h.UserAccount != nil {
+				owned := user.Group("/accounts")
+				owned.GET("", h.UserAccount.List)
+				owned.POST("/claude/start", panelRateLimiter.Heavy(), h.UserAccount.StartClaude)
+				owned.POST("/claude/finish", panelRateLimiter.Heavy(), h.UserAccount.FinishClaude)
+				owned.PUT("/:id", h.UserAccount.Update)
+				owned.DELETE("/:id", h.UserAccount.Delete)
 			}
 			user.PUT("/password", h.User.ChangePassword)
 			user.PUT("", h.User.UpdateProfile)

@@ -11,6 +11,7 @@ import (
 
 	"github.com/Wei-Shaw/sub2api/internal/domain"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/claude"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
 	"github.com/Wei-Shaw/sub2api/internal/util/urlvalidator"
 	"github.com/google/uuid"
@@ -1012,7 +1013,9 @@ func (s *GatewayService) buildCustomRelayURL(baseURL, path string, account *Acco
 	u := strings.TrimRight(baseURL, "/") + path + "?beta=true"
 	if account.ProxyID != nil && account.Proxy != nil {
 		proxyURL := account.Proxy.URL()
-		if proxyURL != "" {
+		// Never hand a custom upstream the address and password of our own tunnel.
+		parsed, err := url.Parse(proxyURL)
+		if proxyURL != "" && (err != nil || !egress.IsTunnel(parsed)) {
 			u += "&proxy=" + url.QueryEscape(proxyURL)
 		}
 	}
