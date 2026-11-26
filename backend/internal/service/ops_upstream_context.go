@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
@@ -534,6 +535,11 @@ func opsUpstreamProxyAttribution(account *Account) (*int64, string) {
 		return nil, opsProxyNameUnknown
 	}
 	if account.ProxyID == nil || account.Proxy == nil {
+		if egress.Enabled() {
+			// Routed by the default egress gateway (or its bypass list), which
+			// has no managed proxy ID; "direct" would be wrong.
+			return nil, opsProxyNameUnknown
+		}
 		return nil, opsProxyNameDirect
 	}
 	if account.Proxy.ID <= 0 {

@@ -175,6 +175,7 @@ func (p *VertexBatchImageProvider) SupportsAccount(account *Account) bool {
 }
 
 func (p *VertexBatchImageProvider) Submit(ctx context.Context, job *BatchImageJob, account *Account, input BatchImageInput) (*BatchProviderJob, error) {
+	ctx = withBatchImageProxy(ctx, account)
 	if err := p.validateAccount(account); err != nil {
 		return nil, err
 	}
@@ -242,6 +243,7 @@ func (p *VertexBatchImageProvider) Submit(ctx context.Context, job *BatchImageJo
 }
 
 func (p *VertexBatchImageProvider) Get(ctx context.Context, job *BatchImageJob, account *Account) (*BatchProviderStatus, error) {
+	ctx = withBatchImageProxy(ctx, account)
 	if err := p.validateAccount(account); err != nil {
 		return nil, err
 	}
@@ -273,6 +275,7 @@ func (p *VertexBatchImageProvider) Get(ctx context.Context, job *BatchImageJob, 
 }
 
 func (p *VertexBatchImageProvider) Cancel(ctx context.Context, job *BatchImageJob, account *Account) error {
+	ctx = withBatchImageProxy(ctx, account)
 	if err := p.validateAccount(account); err != nil {
 		return err
 	}
@@ -288,6 +291,7 @@ func (p *VertexBatchImageProvider) Cancel(ctx context.Context, job *BatchImageJo
 }
 
 func (p *VertexBatchImageProvider) OpenResult(ctx context.Context, job *BatchImageJob, account *Account) (io.ReadCloser, string, error) {
+	ctx = withBatchImageProxy(ctx, account)
 	if err := p.validateAccount(account); err != nil {
 		return nil, "", err
 	}
@@ -319,6 +323,7 @@ func (p *VertexBatchImageProvider) OpenResult(ctx context.Context, job *BatchIma
 }
 
 func (p *VertexBatchImageProvider) Cleanup(ctx context.Context, job *BatchImageJob, account *Account, target CleanupTarget) error {
+	ctx = withBatchImageProxy(ctx, account)
 	if err := p.validateAccount(account); err != nil {
 		return err
 	}

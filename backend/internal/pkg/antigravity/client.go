@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
@@ -291,7 +292,7 @@ func NewClient(proxyURL string) (*Client, error) {
 		Timeout: clientTimeout,
 	}
 
-	_, parsed, err := proxyurl.Parse(proxyURL)
+	_, parsed, err := proxyurl.Parse(egress.Resolve(proxyURL))
 	if err != nil {
 		return nil, err
 	}

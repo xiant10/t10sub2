@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/tidwall/gjson"
 	"golang.org/x/sync/singleflight"
@@ -355,7 +356,7 @@ func (s *CNProviderQuotaService) resolveProxyURL(ctx context.Context, account *A
 			return proxy.URL()
 		}
 	}
-	return ""
+	return egress.BlockedProxyURL
 }
 
 // zhipuQuotaURL 根据 base_url 解析智谱额度端点（与数据面推理域名同主机）。

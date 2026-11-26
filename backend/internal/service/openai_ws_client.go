@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	openaiwsv2 "github.com/Wei-Shaw/sub2api/internal/service/openai_ws_v2"
 	coderws "github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
@@ -132,6 +134,14 @@ func (d *coderOpenAIWSClientDialer) Dial(
 			return true
 		},
 	}
+	parsedTarget, err := url.Parse(targetURL)
+	if err != nil {
+		return nil, 0, nil, fmt.Errorf("invalid ws url: %w", err)
+	}
+	proxyURL, err = egress.ProxyForURL(proxyURL, parsedTarget)
+	if err != nil {
+		return nil, 0, nil, err
+	}
 	if proxy := strings.TrimSpace(proxyURL); proxy != "" {
 		proxyClient, err := d.proxyHTTPClient(proxy)
 		if err != nil {
@@ -190,11 +200,16 @@ func (d *coderOpenAIWSClientDialer) proxyHTTPClient(proxy string) (*http.Client,
 	d.cleanupProxyClientsLocked(now)
 	transport := &http.Transport{
 		Proxy:               http.ProxyURL(parsedProxyURL),
+		DialContext:         (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
 		MaxIdleConns:        openAIWSProxyTransportMaxIdleConns,
 		MaxIdleConnsPerHost: openAIWSProxyTransportMaxIdleConnsPerHost,
 		IdleConnTimeout:     openAIWSProxyTransportIdleConnTimeout,
 		TLSHandshakeTimeout: 10 * time.Second,
 		ForceAttemptHTTP2:   true,
+	}
+	switch strings.ToLower(parsedProxyURL.Scheme) {
+	case "http", "https":
+		transport.DialContext = egress.DialContext(parsedProxyURL, transport.DialContext)
 	}
 	client := &http.Client{Transport: transport}
 	d.proxyClients[normalizedProxy] = &openAIWSProxyClientEntry{

@@ -65,6 +65,8 @@ var probeURLs = []struct {
 }{
 	{"http://ip-api.com/json/?lang=zh-CN", "ip-api"},
 	{"http://api64.ipify.org?format=json", "ipify"},
+	// CONNECT-only proxies, such as the egress gateway, refuse plain http.
+	{"https://api64.ipify.org?format=json", "ipify"},
 }
 
 type configuredProbeTarget struct {

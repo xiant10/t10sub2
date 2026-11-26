@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
 	"github.com/Wei-Shaw/sub2api/internal/service"
@@ -127,7 +128,7 @@ func createOpenAIReqClient(proxyURL string) (*req.Client, error) {
 }
 
 func shouldReturnOpenAINoProxyHint(ctx context.Context, proxyURL string, err error) bool {
-	if strings.TrimSpace(proxyURL) != "" || err == nil {
+	if egress.Resolve(strings.TrimSpace(proxyURL)) != "" || err == nil {
 		return false
 	}
 	if ctx != nil && ctx.Err() != nil {

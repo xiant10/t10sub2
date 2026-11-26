@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -17,6 +18,10 @@ import (
 // openAITransportErrorTempUnschedDuration is how long an account is temporarily
 // unscheduled after a durable transport failure (matches tokenRefreshTempUnschedDuration).
 const openAITransportErrorTempUnschedDuration = 10 * time.Minute
+
+// egressTunnelTempUnschedDuration is shorter: an account pinned to a tunnel that
+// is down must be skipped, but tunnels reconnect within seconds.
+const egressTunnelTempUnschedDuration = 30 * time.Second
 
 // openAITransportFailoverBody is the OpenAI-format error body attached to the
 // failover error for a transport-level failure. Kept identical to the legacy
@@ -33,6 +38,8 @@ type upstreamTransportErrorClass struct {
 	// or DNS/routing failure. Such accounts should be temporarily unscheduled
 	// (and alerted on) instead of being repeatedly scheduled into hard failures.
 	Persistent bool
+	// Cooldown is how long to unschedule the account when Persistent.
+	Cooldown time.Duration
 }
 
 // persistentUpstreamTransportErrorMarkers are substrings (matched case-insensitively
@@ -69,23 +76,31 @@ func classifyUpstreamTransportError(err error) upstreamTransportErrorClass {
 	if err == nil {
 		return upstreamTransportErrorClass{}
 	}
+	// The default egress gateway is shared by all accounts: its outage or
+	// misconfiguration says nothing about this one, so never bench the account.
+	if egress.IsGatewayError(err) {
+		return upstreamTransportErrorClass{}
+	}
+	if egress.IsTunnelError(err) {
+		return upstreamTransportErrorClass{Persistent: true, Cooldown: egressTunnelTempUnschedDuration}
+	}
 
 	// — Typed checks (preferred) ——————————————————————————————————————————————
 	if errors.Is(err, syscall.ECONNREFUSED) ||
 		errors.Is(err, syscall.EHOSTUNREACH) ||
 		errors.Is(err, syscall.ENETUNREACH) {
-		return upstreamTransportErrorClass{Persistent: true}
+		return upstreamTransportErrorClass{Persistent: true, Cooldown: openAITransportErrorTempUnschedDuration}
 	}
 	var dnsErr *net.DNSError
 	if errors.As(err, &dnsErr) && dnsErr.IsNotFound {
-		return upstreamTransportErrorClass{Persistent: true}
+		return upstreamTransportErrorClass{Persistent: true, Cooldown: openAITransportErrorTempUnschedDuration}
 	}
 
 	// — String-marker fallback ————————————————————————————————————————————————
 	msg := strings.ToLower(err.Error())
 	for _, marker := range persistentUpstreamTransportErrorMarkers {
 		if strings.Contains(msg, marker) {
-			return upstreamTransportErrorClass{Persistent: true}
+			return upstreamTransportErrorClass{Persistent: true, Cooldown: openAITransportErrorTempUnschedDuration}
 		}
 	}
 	return upstreamTransportErrorClass{}
@@ -150,8 +165,8 @@ func (s *OpenAIGatewayService) handleOpenAIUpstreamTransportError(ctx context.Co
 		return err
 	}
 
-	if classifyUpstreamTransportError(err).Persistent {
-		s.tempUnscheduleOpenAITransportError(ctx, account, safeErr)
+	if class := classifyUpstreamTransportError(err); class.Persistent {
+		s.tempUnscheduleOpenAITransportError(ctx, account, safeErr, class.Cooldown)
 	}
 
 	return &UpstreamFailoverError{
@@ -171,14 +186,14 @@ func (s *OpenAIGatewayService) handleOpenAIUpstreamTransportError(ctx context.Co
 //     accountRepo is nil (in-memory only; no persistence).
 //   - "openai.account_temp_unscheduled_transport_failed" — DB write attempted
 //     but returned an error.
-func (s *OpenAIGatewayService) tempUnscheduleOpenAITransportError(ctx context.Context, account *Account, safeErr string) {
+func (s *OpenAIGatewayService) tempUnscheduleOpenAITransportError(ctx context.Context, account *Account, safeErr string, cooldown time.Duration) {
 	if s == nil || account == nil {
 		return
 	}
 	if s.cfg != nil && s.cfg.Gateway.DisableOpenAITransportErrorCooldown {
 		return
 	}
-	until := time.Now().Add(openAITransportErrorTempUnschedDuration)
+	until := time.Now().Add(cooldown)
 	reason := "upstream transport error (proxy/network): " + safeErr
 
 	// Immediate in-memory block so this process skips the account until the

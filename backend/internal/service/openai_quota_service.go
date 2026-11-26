@@ -523,10 +523,8 @@ func (s *OpenAIQuotaService) prepareUpstreamCall(ctx context.Context, accountID 
 		switch {
 		case account.Proxy != nil:
 			proxyURL = account.Proxy.URL()
-		case s.proxyRepo != nil:
-			if proxy, perr := s.proxyRepo.GetByID(ctx, *account.ProxyID); perr == nil && proxy != nil {
-				proxyURL = proxy.URL()
-			}
+		default:
+			proxyURL = proxyURLOrBlocked(ctx, s.proxyRepo, account.ProxyID)
 		}
 	}
 

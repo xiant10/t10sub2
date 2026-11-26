@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
 )
@@ -85,7 +86,7 @@ type ClaudeResetCreditService struct {
 func NewClaudeResetCreditService(accounts AccountRepository, tokens *ClaudeTokenProvider, proxies ProxyRepository, settings *SettingService) *ClaudeResetCreditService {
 	s := &ClaudeResetCreditService{accounts: accounts, tokens: tokens, proxies: proxies, settings: settings, now: time.Now}
 	s.do = func(req *http.Request, proxy string) (*http.Response, error) {
-		client, err := httpclient.GetClient(httpclient.Options{ProxyURL: proxy, Timeout: 25 * time.Second, ValidateResolvedIP: true})
+		client, err := httpclient.GetClient(httpclient.Options{ProxyURL: egress.Resolve(proxy), Timeout: 25 * time.Second, ValidateResolvedIP: true})
 		if err != nil {
 			return nil, err
 		}

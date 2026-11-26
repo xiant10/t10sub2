@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
 )
 
@@ -43,7 +44,7 @@ func (c *driveClient) GetStorageQuota(ctx context.Context, accessToken, proxyURL
 
 	// Get HTTP client with proxy support
 	client, err := httpclient.GetClient(httpclient.Options{
-		ProxyURL: proxyURL,
+		ProxyURL: egress.Resolve(proxyURL),
 		Timeout:  10 * time.Second,
 	})
 	if err != nil {

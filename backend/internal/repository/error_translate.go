@@ -8,6 +8,7 @@ import (
 
 	dbent "github.com/Wei-Shaw/sub2api/ent"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/Wei-Shaw/sub2api/internal/service"
 	"github.com/lib/pq"
 )
 
@@ -52,6 +53,10 @@ func translatePersistenceError(err error, notFound, conflict *infraerrors.Applic
 		return nil
 	}
 
+	if mapped := translateEgressError(err); mapped != nil {
+		return mapped
+	}
+
 	// 兼容 Ent ORM 和标准 database/sql 的 NotFound 行为。
 	// Ent 使用自定义的 NotFoundError，而标准库使用 sql.ErrNoRows。
 	// 这里同时处理两种情况，保持业务错误映射一致。
@@ -66,6 +71,24 @@ func translatePersistenceError(err error, notFound, conflict *infraerrors.Applic
 
 	// 未匹配任何规则，返回原始错误
 	return err
+}
+
+// translateEgressError maps the errors raised by the triggers of migration 253. It
+// returns nil for any other error.
+func translateEgressError(err error) error {
+	var pgErr *pq.Error
+	if !errors.As(err, &pgErr) {
+		return nil
+	}
+	switch pgErr.Code {
+	case "EG001":
+		return service.ErrEgressProxyManaged.WithCause(err)
+	case "EG003":
+		return service.ErrPrivateAccount.WithCause(err)
+	case "EG002":
+		return service.EgressCapacityError(pgErr.Detail, err)
+	}
+	return nil
 }
 
 // isUniqueConstraintViolation 判断错误是否为唯一约束冲突。

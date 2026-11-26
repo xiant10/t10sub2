@@ -1193,6 +1193,7 @@ func decodeCachedAccountPayload(payload string) (*service.Account, error) {
 	if err := json.Unmarshal([]byte(payload), &account); err != nil {
 		return nil, err
 	}
+	account.Credentials = openCredentials(account.Credentials)
 	return &account, nil
 }
 
@@ -1349,6 +1350,9 @@ func marshalSchedulerCacheAccount(account service.Account) ([]byte, []byte, erro
 	// group objects (also repeated in AccountGroups). Keep the caller's graph intact.
 	account.Groups = nil
 	account.AccountGroups = filterSchedulerAccountGroups(account.AccountGroups)
+	if credentialSealer.Load() != nil && account.Credentials != nil {
+		account.Credentials = sealCredentials(account.Credentials) // Redis is storage too
+	}
 	fullPayload, err := json.Marshal(account)
 	if err != nil {
 		return nil, nil, fmt.Errorf("marshal account: %w", err)

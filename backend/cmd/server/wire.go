@@ -28,6 +28,8 @@ type Application struct {
 	Server        *http.Server
 	PromptAudit   *securityaudit.PromptService
 	PluginManager *service.PluginManager
+	Egress        *service.EgressGatewayService
+	UserAccounts  *service.UserAccountService
 	Cleanup       func()
 }
 
@@ -58,7 +60,7 @@ func initializeApplication(buildInfo handler.BuildInfo) (*Application, error) {
 		provideCleanup,
 
 		// Application struct
-		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "Cleanup"),
+		wire.Struct(new(Application), "Server", "PromptAudit", "PluginManager", "Egress", "UserAccounts", "Cleanup"),
 	)
 	return nil, nil
 }
@@ -134,6 +136,8 @@ func provideCleanup(
 	openAIAutoReset *service.OpenAIQuotaAutoResetService,
 	promptAudit *securityaudit.PromptService,
 	pluginManager *service.PluginManager,
+	egressGateways *service.EgressGatewayService,
+	userAccounts *service.UserAccountService,
 ) func() {
 	return func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
@@ -162,6 +166,14 @@ func provideCleanup(
 				if pluginManager != nil {
 					pluginManager.Stop()
 				}
+				return nil
+			}},
+			{"EgressGatewayService", func() error {
+				egressGateways.Stop()
+				return nil
+			}},
+			{"UserAccountService", func() error {
+				userAccounts.Stop()
 				return nil
 			}},
 			{"OpenAIQuotaAutoResetService", func() error {

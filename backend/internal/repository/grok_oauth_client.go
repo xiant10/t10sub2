@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	sharedhttp "github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
@@ -160,7 +161,7 @@ func createGrokReqClient(proxyURL string) (*req.Client, error) {
 
 func createGrokSSOHTTPClient(proxyURL string) (*http.Client, error) {
 	client, err := sharedhttp.GetClient(sharedhttp.Options{
-		ProxyURL:              proxyURL,
+		ProxyURL:              egress.Resolve(proxyURL),
 		Timeout:               xai.SSOConversionTimeout,
 		ResponseHeaderTimeout: 30 * time.Second,
 	})
@@ -241,6 +242,7 @@ func grokOAuthHasExplicitEntitlementDenial(body string) bool {
 }
 
 func createGrokHTTPClient(proxyURL string, noRedirect bool) (*http.Client, error) {
+	proxyURL = egress.Resolve(proxyURL)
 	transport := &http.Transport{}
 	if strings.TrimSpace(proxyURL) != "" {
 		parsed, err := url.Parse(proxyURL)

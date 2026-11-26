@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
 	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/geminicli"
 	"github.com/Wei-Shaw/sub2api/internal/pkg/httpclient"
@@ -88,6 +89,7 @@ func (p *GeminiAPIBatchImageProvider) SupportsAccount(account *Account) bool {
 }
 
 func (p *GeminiAPIBatchImageProvider) Submit(ctx context.Context, job *BatchImageJob, account *Account, input BatchImageInput) (*BatchProviderJob, error) {
+	ctx = withBatchImageProxy(ctx, account)
 	if account == nil || account.Platform != PlatformGemini || account.Type != AccountTypeAPIKey {
 		return nil, ErrBatchImageProviderUnsupportedAccount
 	}
@@ -136,6 +138,7 @@ func (p *GeminiAPIBatchImageProvider) Submit(ctx context.Context, job *BatchImag
 }
 
 func (p *GeminiAPIBatchImageProvider) Get(ctx context.Context, job *BatchImageJob, account *Account) (*BatchProviderStatus, error) {
+	ctx = withBatchImageProxy(ctx, account)
 	if account == nil || account.Platform != PlatformGemini || account.Type != AccountTypeAPIKey {
 		return nil, ErrBatchImageProviderUnsupportedAccount
 	}
@@ -174,6 +177,7 @@ func (p *GeminiAPIBatchImageProvider) Get(ctx context.Context, job *BatchImageJo
 }
 
 func (p *GeminiAPIBatchImageProvider) Cancel(ctx context.Context, job *BatchImageJob, account *Account) error {
+	ctx = withBatchImageProxy(ctx, account)
 	if account == nil || account.Platform != PlatformGemini || account.Type != AccountTypeAPIKey {
 		return ErrBatchImageProviderUnsupportedAccount
 	}
@@ -189,6 +193,7 @@ func (p *GeminiAPIBatchImageProvider) Cancel(ctx context.Context, job *BatchImag
 }
 
 func (p *GeminiAPIBatchImageProvider) OpenResult(ctx context.Context, job *BatchImageJob, account *Account) (io.ReadCloser, string, error) {
+	ctx = withBatchImageProxy(ctx, account)
 	if account == nil || account.Platform != PlatformGemini || account.Type != AccountTypeAPIKey {
 		return nil, "", ErrBatchImageProviderUnsupportedAccount
 	}
@@ -205,6 +210,7 @@ func (p *GeminiAPIBatchImageProvider) OpenResult(ctx context.Context, job *Batch
 }
 
 func (p *GeminiAPIBatchImageProvider) Cleanup(ctx context.Context, job *BatchImageJob, account *Account, target CleanupTarget) error {
+	ctx = withBatchImageProxy(ctx, account)
 	if account == nil || account.Platform != PlatformGemini || account.Type != AccountTypeAPIKey {
 		return ErrBatchImageProviderUnsupportedAccount
 	}
@@ -470,13 +476,35 @@ func NewGeminiBatchHTTPClient(baseURL string, client *http.Client) *GeminiBatchH
 // 不设整体 Timeout：大文件上传与结果流式下载耗时不可预估，
 // 但拨号、TLS、等待响应头必须有界，否则挂死的连接会无限占用提交路径。
 func batchImageDefaultHTTPClient() *http.Client {
+	return &http.Client{Transport: batchImageTransport{}}
+}
+
+type batchImageProxyKey struct{}
+
+// withBatchImageProxy makes batch image calls use the account's own proxy.
+func withBatchImageProxy(ctx context.Context, account *Account) context.Context {
+	if account == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, batchImageProxyKey{}, resolveAccountProxyURL(account))
+}
+
+// batchImageTransport picks the (cached) client for the proxy in the request context.
+type batchImageTransport struct{}
+
+func (batchImageTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	proxyURL, _ := req.Context().Value(batchImageProxyKey{}).(string)
 	client, err := httpclient.GetClient(httpclient.Options{
+		ProxyURL:              egress.Resolve(proxyURL),
 		ResponseHeaderTimeout: 60 * time.Second,
 	})
 	if err != nil {
-		return http.DefaultClient
+		if req.Body != nil {
+			_ = req.Body.Close()
+		}
+		return nil, err
 	}
-	return client
+	return client.Transport.RoundTrip(req)
 }
 
 func (c *GeminiBatchHTTPClient) UploadJSONL(ctx context.Context, apiKey string, displayName string, r io.Reader) (*GeminiUploadedFile, error) {
