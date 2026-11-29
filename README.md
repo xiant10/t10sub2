@@ -28,8 +28,27 @@ Please read the following carefully before using this project:
 
 T10Sub2 is an AI API gateway platform designed to distribute and manage API quotas from AI product subscriptions. Users can access upstream AI services through platform-generated API Keys, while the platform handles authentication, billing, load balancing, and request forwarding.
 
+## ✨ What's New in T10Sub2 (Egress Gateways & Proxy Architecture)
+
+T10Sub2 builds upon Sub2API with a dedicated **Egress Gateway & Proxy system**, **Role-Scoped Operator Management**, and **At-Rest Credential Encryption**:
+
+- **🌐 Remote Egress Gateways & Dial-Out Hub (`cmd/egress-gateway`)**:
+  - Route upstream provider calls through remote egress gateways with **end-to-end TLS** (gateways never see tokens or prompts) and HTTP/2 preservation.
+  - **Zero-Inbound Dial-Out Tunnels**: Remote gateways can dial out to T10Sub2 over WebSockets using Ed25519 device keys—no open inbound ports, public IP, domain, or rathole required on the gateway host ([Deployment Guide](deploy/egress-gateway/README.md)).
+  - **Self-Service "My Gateways"**: Console users, operators, and admins can enroll their own gateway nodes via a single-use token command and benchmark upload capacity right from the UI.
+- **🔒 Fail-Closed Proxy Routing**:
+  - Strict proxy enforcement (`GATEWAY_EGRESS_REQUIRE_PROXY=true`) guarantees accounts without an assigned or working proxy never silently fall back to direct server egress.
+  - Fault-isolated tunneling: a disconnected gateway temporarily benches only its bound accounts for 30s without penalizing account health or affecting other nodes.
+- **👥 Operator Role & Private User Accounts**:
+  - **Operator Role**: Operators can manage their own contributed accounts, proxies, and egress gateways in a dedicated **Operator** console section (`operator_accounts` / `operator_proxies`), joining the shared pool while remaining isolated from other operators' resources.
+  - **Private User Accounts**: Optional mode (`GATEWAY_EGRESS_HUB_ACCOUNTS_ENABLED=true`) allowing users to bind private Claude accounts routed exclusively through their own egress gateway.
+- **🛡️ At-Rest Credential Encryption**:
+  - Deterministic encryption (`CREDENTIALS_ENCRYPTION_KEY`) for secret fields in PostgreSQL (`accounts.credentials`) and the Redis scheduler cache.
+
 ## Features
 
+- **Egress Gateways & Fail-Closed Proxies** - Dial-out WebSocket tunnel hub, self-service gateway enrollment, and strict per-account proxy isolation ([Egress Gateway Guide](deploy/egress-gateway/README.md))
+- **Operator Role & Resource Scoping** - Delegated account, proxy, and gateway management for operators without exposing full admin privileges
 - **Multi-Account Management** - Support multiple upstream account types (OAuth, API Key)
 - **API Key Distribution** - Generate and manage API Keys for users
 - **Precise Billing** - Token-level usage tracking and cost calculation

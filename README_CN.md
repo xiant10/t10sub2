@@ -29,8 +29,27 @@
 
 T10Sub2 是一个 AI API 网关平台，用于分发和管理 AI 产品订阅的 API 配额。用户通过平台生成的 API Key 调用上游 AI 服务，平台负责鉴权、计费、负载均衡和请求转发。
 
+## ✨ T10Sub2 核心新增特性（出口网关与代理架构）
+
+T10Sub2 基于 Sub2API 构建，重点增强了 **出口网关（Egress Gateway）与代理架构**、**运营员（Operator）角色权限隔离** 以及 **凭据静态加密**：
+
+- **🌐 远程出口网关与免公网主动连入中心 (`cmd/egress-gateway`)**：
+  - 通过远程出口网关转发上游请求，保持 **端到端 TLS**（网关不接触明文 Token 或 Prompt）并保留 HTTP/2 特性。
+  - **免端口映射主动连入隧道（Dial-Out Hub）**：网关节点使用 Ed25519 设备密钥通过 WebSocket 主动连接 T10Sub2，网关所在机器无需公网 IP、域名、开放入站端口或 rathole（[部署指南](deploy/egress-gateway/README.md)）。
+  - **自助式「我的网关」**：用户、运营员和管理员可在控制台生成一次性接入令牌命令，一键部署自有网关并在界面测速。
+- **🔒 故障安全（Fail-Closed）严格代理路由**：
+  - 开启 `GATEWAY_EGRESS_REQUIRE_PROXY=true` 后，未绑定代理或代理失效的账号将被严格拒绝直连，杜绝意外暴露主服务器出口 IP。
+  - 隧道故障隔离：单个网关离线仅使对应账号暂停调度 30 秒，不会污染账号健康度或影响其他节点。
+- **👥 运营员（Operator）角色与私有用户账号**：
+  - **运营员角色隔离**：运营员可在侧边栏专属 **Operator** 区域管理自己添加的账号、代理与出口网关（`operator_accounts` / `operator_proxies`），资源汇入共享池但与其他运营员隔离。
+  - **私有用户账号**：可选开启（`GATEWAY_EGRESS_HUB_ACCOUNTS_ENABLED=true`），允许用户添加仅自己可用、且强制走本人出口网关的私有 Claude 账号。
+- **🛡️ 凭据静态加密**：
+  - 支持通过 `CREDENTIALS_ENCRYPTION_KEY` 对 PostgreSQL（`accounts.credentials`）和 Redis 调度缓存中的敏感凭据字段进行确定性加密。
+
 ## 核心功能
 
+- **出口网关与严格代理** - WebSocket 主动连入网关中心、自助网关接入与账号级严格代理隔离（[出口网关指南](deploy/egress-gateway/README.md)）
+- **运营员角色与资源隔离** - 支持为运营员开放独立的账号、代理与网关管理权限，无需授予完整管理员权限
 - **多账号管理** - 支持多种上游账号类型（OAuth、API Key）
 - **API Key 分发** - 为用户生成和管理 API Key
 - **精确计费** - Token 级别的用量追踪和成本计算
