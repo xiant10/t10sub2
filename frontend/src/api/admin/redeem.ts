@@ -191,6 +191,32 @@ export async function exportCodes(filters?: {
   return response.data
 }
 
+/**
+ * Send an invitation code to a recipient email
+ * @param id - Redeem code ID
+ * @param email - Recipient email address
+ * @param inviteBaseUrl - Optional frontend base URL fallback when not configured on server
+ */
+export async function sendInvite(
+  id: number,
+  email: string,
+  inviteBaseUrl?: string
+): Promise<{
+  message: string
+  email: string
+  invite_url: string
+}> {
+  const { data } = await apiClient.post<{
+    message: string
+    email: string
+    invite_url: string
+  }>(`/admin/redeem-codes/${id}/send-invite`, {
+    email,
+    ...(inviteBaseUrl ? { invite_base_url: inviteBaseUrl } : {})
+  })
+  return data
+}
+
 export const redeemAPI = {
   list,
   getById,
@@ -199,6 +225,7 @@ export const redeemAPI = {
   batchDelete,
   batchUpdate,
   expire,
+  sendInvite,
   getStats,
   exportCodes
 }

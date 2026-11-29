@@ -544,7 +544,7 @@ func (h *AuthHandler) isDingTalkSignupBlocked(ctx context.Context, cfg config.Di
 	if h.settingSvc == nil {
 		return false
 	}
-	if h.settingSvc.IsRegistrationEnabled(ctx) {
+	if h.settingSvc.IsInviteOrRegistrationEnabled(ctx) {
 		return false
 	}
 	if cfg.BypassRegistration && cfg.CorpRestrictionPolicy == "internal_only" {

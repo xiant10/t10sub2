@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"errors"
 	"fmt"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -18,10 +19,21 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+type inviteEmailSender interface {
+	SendInvitationEmail(ctx context.Context, to, siteName, inviteCode, inviteURL string, expiresAt *time.Time) error
+}
+
+type inviteSettingReader interface {
+	GetFrontendURL(ctx context.Context) string
+	GetSiteName(ctx context.Context) string
+}
+
 // RedeemHandler handles admin redeem code management
 type RedeemHandler struct {
 	adminService  service.AdminService
 	redeemService *service.RedeemService
+	emailSender   inviteEmailSender
+	settingReader inviteSettingReader
 }
 
 // NewRedeemHandler creates a new admin redeem handler
@@ -29,6 +41,16 @@ func NewRedeemHandler(adminService service.AdminService, redeemService *service.
 	return &RedeemHandler{
 		adminService:  adminService,
 		redeemService: redeemService,
+	}
+}
+
+// SetInviteEmailDeps injects optional email and setting dependencies for sending invitation emails.
+func (h *RedeemHandler) SetInviteEmailDeps(emailService *service.EmailService, settingService *service.SettingService) {
+	if emailService != nil {
+		h.emailSender = emailService
+	}
+	if settingService != nil {
+		h.settingReader = settingService
 	}
 }
 
@@ -368,6 +390,97 @@ func (h *RedeemHandler) Expire(c *gin.Context) {
 	}
 
 	response.Success(c, dto.RedeemCodeFromServiceAdmin(code))
+}
+
+// SendInviteEmailRequest represents a request to email an invitation code to a recipient.
+type SendInviteEmailRequest struct {
+	Email         string `json:"email" binding:"required,email"`
+	InviteBaseURL string `json:"invite_base_url"`
+}
+
+func normalizeInviteBaseURL(raw string) (string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return "", nil
+	}
+	parsed, err := url.Parse(trimmed)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return "", infraerrors.BadRequest("INVALID_INVITE_BASE_URL", "Invalid frontend URL")
+	}
+	parsed.RawQuery = ""
+	parsed.Fragment = ""
+	return strings.TrimRight(parsed.String(), "/"), nil
+}
+
+// SendInvite emails an unused invitation code and registration link to the specified address.
+// POST /api/v1/admin/redeem-codes/:id/send-invite
+func (h *RedeemHandler) SendInvite(c *gin.Context) {
+	codeID, err := strconv.ParseInt(c.Param("id"), 10, 64)
+	if err != nil {
+		response.BadRequest(c, "Invalid redeem code ID")
+		return
+	}
+
+	var req SendInviteEmailRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid request: "+err.Error())
+		return
+	}
+
+	if h.emailSender == nil {
+		response.ErrorFrom(c, infraerrors.ServiceUnavailable("EMAIL_SERVICE_UNAVAILABLE", "Email service is not configured"))
+		return
+	}
+
+	ctx := c.Request.Context()
+	code, err := h.adminService.GetRedeemCode(ctx, codeID)
+	if err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+	if code.Type != service.RedeemTypeInvitation {
+		response.ErrorFrom(c, infraerrors.BadRequest("INVITATION_CODE_INVALID", "Only invitation codes can be sent by email"))
+		return
+	}
+	if !code.CanUse() {
+		response.ErrorFrom(c, infraerrors.BadRequest("INVITATION_CODE_INVALID", "Invitation code is already used or expired"))
+		return
+	}
+
+	var configuredBaseURL string
+	siteName := "Sub2API"
+	if h.settingReader != nil {
+		configuredBaseURL = h.settingReader.GetFrontendURL(ctx)
+		if name := strings.TrimSpace(h.settingReader.GetSiteName(ctx)); name != "" {
+			siteName = name
+		}
+	}
+
+	baseURL, err := normalizeInviteBaseURL(configuredBaseURL)
+	if err != nil || baseURL == "" {
+		baseURL, err = normalizeInviteBaseURL(req.InviteBaseURL)
+		if err != nil {
+			response.ErrorFrom(c, err)
+			return
+		}
+	}
+	if baseURL == "" {
+		response.ErrorFrom(c, infraerrors.BadRequest("FRONTEND_URL_NOT_CONFIGURED", "Frontend URL is not configured"))
+		return
+	}
+
+	inviteURL := baseURL + "/register?invite=" + url.QueryEscape(code.Code)
+	recipient := strings.TrimSpace(req.Email)
+	if err := h.emailSender.SendInvitationEmail(ctx, recipient, siteName, code.Code, inviteURL, code.ExpiresAt); err != nil {
+		response.ErrorFrom(c, err)
+		return
+	}
+
+	response.Success(c, gin.H{
+		"message":    "Invitation email sent",
+		"email":      recipient,
+		"invite_url": inviteURL,
+	})
 }
 
 // GetStats handles getting redeem code statistics

@@ -170,6 +170,13 @@ func ProvideSettingHandler(settingService *service.SettingService, buildInfo Bui
 	return h
 }
 
+// ProvideAdminRedeemHandler creates admin.RedeemHandler with invite email dependencies.
+func ProvideAdminRedeemHandler(adminService service.AdminService, redeemService *service.RedeemService, emailService *service.EmailService, settingService *service.SettingService) *admin.RedeemHandler {
+	h := admin.NewRedeemHandler(adminService, redeemService)
+	h.SetInviteEmailDeps(emailService, settingService)
+	return h
+}
+
 // ProvideAdminSettingHandler creates admin.SettingHandler with notification template APIs.
 func ProvideAdminSettingHandler(settingService *service.SettingService, emailService *service.EmailService, turnstileService *service.TurnstileService, aliyunCaptchaService *service.AliyunCaptchaService, opsService *service.OpsService, paymentConfigService *service.PaymentConfigService, paymentService *service.PaymentService, userAttributeService *service.UserAttributeService, notificationEmailService *service.NotificationEmailService, totpService *service.TotpService, userService *service.UserService) *admin.SettingHandler {
 	h := admin.NewSettingHandler(settingService, emailService, turnstileService, opsService, paymentConfigService, paymentService, userAttributeService)
@@ -282,7 +289,7 @@ var ProviderSet = wire.NewSet(
 	admin.NewGrokOAuthHandler,
 	admin.NewCNProviderHandler,
 	admin.NewProxyHandler,
-	admin.NewRedeemHandler,
+	ProvideAdminRedeemHandler,
 	admin.NewPromoHandler,
 	ProvideAdminSettingHandler,
 	admin.NewOpsHandler,

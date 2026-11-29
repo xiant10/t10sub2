@@ -2,6 +2,7 @@ package admin
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -169,4 +170,124 @@ func TestResolveRedeemCodeExpiresAt_RejectsConflictingInputs(t *testing.T) {
 	expiresAt, err := resolveRedeemCodeExpiresAt(&future, &days)
 	require.Error(t, err)
 	require.Nil(t, expiresAt)
+}
+
+type stubInviteAdminService struct {
+	service.AdminService
+	code *service.RedeemCode
+	err  error
+}
+
+func (s *stubInviteAdminService) GetRedeemCode(_ context.Context, _ int64) (*service.RedeemCode, error) {
+	return s.code, s.err
+}
+
+type stubInviteEmailSender struct {
+	called    bool
+	to        string
+	siteName  string
+	code      string
+	inviteURL string
+	err       error
+}
+
+func (s *stubInviteEmailSender) SendInvitationEmail(_ context.Context, to, siteName, inviteCode, inviteURL string, _ *time.Time) error {
+	s.called = true
+	s.to = to
+	s.siteName = siteName
+	s.code = inviteCode
+	s.inviteURL = inviteURL
+	return s.err
+}
+
+type stubInviteSettingReader struct {
+	frontendURL string
+	siteName    string
+}
+
+func (s *stubInviteSettingReader) GetFrontendURL(_ context.Context) string { return s.frontendURL }
+func (s *stubInviteSettingReader) GetSiteName(_ context.Context) string    { return s.siteName }
+
+func TestRedeemHandler_SendInvite(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	postSendInvite := func(h *RedeemHandler, id string, body map[string]any) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Params = gin.Params{{Key: "id", Value: id}}
+		payload, err := json.Marshal(body)
+		require.NoError(t, err)
+		c.Request = httptest.NewRequest(http.MethodPost, "/api/v1/admin/redeem-codes/"+id+"/send-invite", bytes.NewReader(payload))
+		c.Request.Header.Set("Content-Type", "application/json")
+		h.SendInvite(c)
+		return w
+	}
+
+	t.Run("sends invitation email using configured frontend URL", func(t *testing.T) {
+		sender := &stubInviteEmailSender{}
+		h := &RedeemHandler{
+			adminService: &stubInviteAdminService{
+				code: &service.RedeemCode{ID: 42, Code: "INV-ABC-123", Type: service.RedeemTypeInvitation, Status: service.StatusUnused},
+			},
+			emailSender:   sender,
+			settingReader: &stubInviteSettingReader{frontendURL: "https://app.example.com/", siteName: "MySite"},
+		}
+
+		w := postSendInvite(h, "42", map[string]any{"email": "invitee@example.com"})
+		require.Equal(t, http.StatusOK, w.Code)
+		require.True(t, sender.called)
+		require.Equal(t, "invitee@example.com", sender.to)
+		require.Equal(t, "MySite", sender.siteName)
+		require.Equal(t, "INV-ABC-123", sender.code)
+		require.Equal(t, "https://app.example.com/register?invite=INV-ABC-123", sender.inviteURL)
+	})
+
+	t.Run("falls back to invite_base_url when frontend URL is not configured", func(t *testing.T) {
+		sender := &stubInviteEmailSender{}
+		h := &RedeemHandler{
+			adminService: &stubInviteAdminService{
+				code: &service.RedeemCode{ID: 43, Code: "INV-FALLBACK", Type: service.RedeemTypeInvitation, Status: service.StatusUnused},
+			},
+			emailSender:   sender,
+			settingReader: &stubInviteSettingReader{frontendURL: "", siteName: ""},
+		}
+
+		w := postSendInvite(h, "43", map[string]any{
+			"email":           "invitee@example.com",
+			"invite_base_url": "https://portal.example.com",
+		})
+		require.Equal(t, http.StatusOK, w.Code)
+		require.True(t, sender.called)
+		require.Equal(t, "https://portal.example.com/register?invite=INV-FALLBACK", sender.inviteURL)
+	})
+
+	t.Run("rejects non-invitation redeem code", func(t *testing.T) {
+		sender := &stubInviteEmailSender{}
+		h := &RedeemHandler{
+			adminService: &stubInviteAdminService{
+				code: &service.RedeemCode{ID: 44, Code: "BAL-123", Type: service.RedeemTypeBalance, Status: service.StatusUnused},
+			},
+			emailSender:   sender,
+			settingReader: &stubInviteSettingReader{frontendURL: "https://app.example.com"},
+		}
+
+		w := postSendInvite(h, "44", map[string]any{"email": "invitee@example.com"})
+		require.Equal(t, http.StatusBadRequest, w.Code)
+		require.False(t, sender.called)
+	})
+
+	t.Run("rejects used invitation code", func(t *testing.T) {
+		sender := &stubInviteEmailSender{}
+		h := &RedeemHandler{
+			adminService: &stubInviteAdminService{
+				code: &service.RedeemCode{ID: 45, Code: "INV-USED", Type: service.RedeemTypeInvitation, Status: service.StatusUsed},
+			},
+			emailSender:   sender,
+			settingReader: &stubInviteSettingReader{frontendURL: "https://app.example.com"},
+		}
+
+		w := postSendInvite(h, "45", map[string]any{"email": "invitee@example.com"})
+		require.Equal(t, http.StatusBadRequest, w.Code)
+		require.False(t, sender.called)
+	})
 }

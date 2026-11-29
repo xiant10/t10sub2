@@ -184,6 +184,24 @@
           <template #cell-actions="{ row }">
             <div class="flex items-center space-x-2">
               <button
+                v-if="row.type === 'invitation' && row.status === 'unused'"
+                @click="copyInviteLink(row.code)"
+                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-primary-50 hover:text-primary-600 dark:hover:bg-primary-900/20 dark:hover:text-primary-400"
+                :title="t('admin.redeem.copyInviteLink')"
+              >
+                <Icon name="link" size="sm" :stroke-width="2" />
+                <span class="text-xs">{{ t('admin.redeem.copyInviteLink') }}</span>
+              </button>
+              <button
+                v-if="row.type === 'invitation' && row.status === 'unused'"
+                @click="openSendInviteDialog(row)"
+                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-emerald-50 hover:text-emerald-600 dark:hover:bg-emerald-900/20 dark:hover:text-emerald-400"
+                :title="t('admin.redeem.sendInvite')"
+              >
+                <Icon name="mail" size="sm" :stroke-width="2" />
+                <span class="text-xs">{{ t('admin.redeem.sendInvite') }}</span>
+              </button>
+              <button
                 v-if="row.status === 'unused'"
                 @click="handleDelete(row)"
                 class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
@@ -579,8 +597,27 @@
           </div>
           <!-- Footer -->
           <div
-            class="flex justify-end gap-2 rounded-b-xl border-t border-gray-200 bg-gray-50 px-5 py-4 dark:border-dark-600 dark:bg-dark-700/50"
+            class="flex flex-wrap justify-end gap-2 rounded-b-xl border-t border-gray-200 bg-gray-50 px-5 py-4 dark:border-dark-600 dark:bg-dark-700/50"
           >
+            <button
+              v-if="isGeneratedInvitation"
+              @click="copyGeneratedInviteLinks"
+              :class="[
+                'btn flex items-center gap-2 transition-all',
+                copiedAllLinks ? 'btn-success' : 'btn-secondary'
+              ]"
+            >
+              <Icon v-if="!copiedAllLinks" name="link" size="sm" :stroke-width="2" />
+              <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+              {{ copiedAllLinks ? t('admin.redeem.copied') : t('admin.redeem.copyAllInviteLinks') }}
+            </button>
             <button
               @click="copyGeneratedCodes"
               :class="[
@@ -604,6 +641,75 @@
               {{ t('admin.redeem.download') }}
             </button>
           </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- Send Invite Email Dialog -->
+    <Teleport to="body">
+      <div v-if="showSendInviteDialog" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-black/50" @click="closeSendInviteDialog"></div>
+        <div class="relative z-10 w-full max-w-md rounded-xl bg-white shadow-xl dark:bg-dark-800">
+          <div
+            class="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-dark-600"
+          >
+            <div>
+              <h2 class="text-base font-semibold text-gray-900 dark:text-white">
+                {{ t('admin.redeem.sendInviteTitle') }}
+              </h2>
+              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.redeem.sendInviteDescription') }}
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="closeSendInviteDialog"
+              class="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-dark-700 dark:hover:text-gray-300"
+            >
+              <Icon name="x" size="md" :stroke-width="2" />
+            </button>
+          </div>
+          <form @submit.prevent="handleSendInvite" class="space-y-4 p-5">
+            <div v-if="invitingCode" class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-dark-700">
+              <div class="text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.redeem.columns.code') }}
+              </div>
+              <code class="font-mono text-sm font-medium text-gray-900 dark:text-gray-100">
+                {{ invitingCode.code }}
+              </code>
+            </div>
+            <div>
+              <label for="invite-recipient-email" class="input-label">
+                {{ t('admin.redeem.inviteEmailLabel') }}
+              </label>
+              <input
+                id="invite-recipient-email"
+                v-model="sendInviteEmail"
+                type="email"
+                required
+                :disabled="sendingInvite"
+                :placeholder="t('admin.redeem.inviteEmailPlaceholder')"
+                class="input"
+              />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                @click="closeSendInviteDialog"
+                :disabled="sendingInvite"
+                class="btn btn-secondary"
+              >
+                {{ t('common.cancel') }}
+              </button>
+              <button
+                type="submit"
+                :disabled="sendingInvite || !sendInviteEmail.trim()"
+                class="btn btn-primary"
+              >
+                {{ sendingInvite ? t('admin.redeem.sendingInvite') : t('admin.redeem.sendInvite') }}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </Teleport>
@@ -698,11 +804,74 @@ const textareaHeight = computed(() => {
 })
 
 const copiedAll = ref(false)
+const copiedAllLinks = ref(false)
+const showSendInviteDialog = ref(false)
+const invitingCode = ref<RedeemCode | null>(null)
+const sendInviteEmail = ref('')
+const sendingInvite = ref(false)
+
+const isGeneratedInvitation = computed(
+  () => generatedCodes.value.length > 0 && generatedCodes.value[0].type === 'invitation'
+)
+
+const buildInviteLink = (code: string) =>
+  `${window.location.origin}/register?invite=${encodeURIComponent(code)}`
+
+const copyInviteLink = async (code: string) => {
+  await clipboardCopy(buildInviteLink(code), t('admin.redeem.inviteLinkCopied'))
+}
+
+const copyGeneratedInviteLinks = async () => {
+  const links = generatedCodes.value.map((c) => buildInviteLink(c.code)).join('\n')
+  const success = await clipboardCopy(links, t('admin.redeem.inviteLinkCopied'))
+  if (success) {
+    copiedAllLinks.value = true
+    setTimeout(() => {
+      copiedAllLinks.value = false
+    }, 2000)
+  }
+}
+
+const openSendInviteDialog = (code: RedeemCode) => {
+  invitingCode.value = code
+  sendInviteEmail.value = ''
+  showSendInviteDialog.value = true
+}
+
+const closeSendInviteDialog = () => {
+  if (sendingInvite.value) return
+  showSendInviteDialog.value = false
+  invitingCode.value = null
+  sendInviteEmail.value = ''
+}
+
+const handleSendInvite = async () => {
+  if (!invitingCode.value || !sendInviteEmail.value.trim()) return
+  sendingInvite.value = true
+  try {
+    const email = sendInviteEmail.value.trim()
+    await adminAPI.redeem.sendInvite(invitingCode.value.id, email, window.location.origin)
+    appStore.showSuccess(t('admin.redeem.inviteEmailSent', { email }))
+    showSendInviteDialog.value = false
+    invitingCode.value = null
+    sendInviteEmail.value = ''
+  } catch (error: any) {
+    appStore.showError(
+      error.response?.data?.message ||
+        error.response?.data?.detail ||
+        t('admin.redeem.failedToSendInvite')
+    )
+    console.error('Error sending invite email:', error)
+  } finally {
+    sendingInvite.value = false
+  }
+}
 
 const closeResultDialog = () => {
   showResultDialog.value = false
   generatedCodes.value = []
   copiedAll.value = false
+  copiedAllLinks.value = false
 }
 
 const copyGeneratedCodes = async () => {

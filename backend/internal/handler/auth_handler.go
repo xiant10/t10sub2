@@ -573,6 +573,14 @@ func (h *AuthHandler) ValidateInvitationCode(c *gin.Context) {
 		return
 	}
 
+	if redeemCode.IsExpired() {
+		response.Success(c, ValidateInvitationCodeResponse{
+			Valid:     false,
+			ErrorCode: "INVITATION_CODE_EXPIRED",
+		})
+		return
+	}
+
 	if redeemCode.Status != service.StatusUnused {
 		response.Success(c, ValidateInvitationCodeResponse{
 			Valid:     false,

@@ -156,7 +156,7 @@ func (s *AuthService) loginOrRegisterVerifiedEmailOAuth(
 }
 
 func (s *AuthService) createEmailOAuthUser(ctx context.Context, email, username, providerType, invitationCode, affiliateCode string) (*User, error) {
-	if s.settingService == nil || !s.settingService.IsRegistrationEnabled(ctx) {
+	if s.settingService == nil || !s.settingService.IsInviteOrRegistrationEnabled(ctx) {
 		return nil, ErrRegDisabled
 	}
 	if s.settingService.IsRegistrationEmailBlacklisted(ctx, email) {

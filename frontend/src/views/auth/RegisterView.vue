@@ -13,7 +13,7 @@
 
       <!-- Registration Disabled Message -->
       <div
-        v-if="!registrationEnabled && settingsLoaded"
+        v-if="!registrationEnabled && !invitationCodeEnabled && settingsLoaded"
         class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800/50 dark:bg-amber-900/20"
       >
         <div class="flex items-start gap-3">
@@ -599,6 +599,14 @@ onMounted(async () => {
         await validatePromoCodeDebounced(promoParam)
       }
     }
+    // Read invitation code from URL parameter only if invitation code is enabled
+    if (invitationCodeEnabled.value) {
+      const inviteParam = route.query.invite as string
+      if (inviteParam && inviteParam.trim()) {
+        formData.invitation_code = inviteParam.trim()
+        await validateInvitationCodeDebounced(formData.invitation_code)
+      }
+    }
     syncAffiliateReferralCode()
   } catch (error) {
     console.error('Failed to load public settings:', error)
@@ -817,6 +825,8 @@ function getInvitationErrorMessage(errorCode?: string): string {
       return t('auth.invitationCodeInvalid')
     case 'INVITATION_CODE_USED':
       return t('auth.invitationCodeInvalid')
+    case 'INVITATION_CODE_EXPIRED':
+      return t('auth.invitationCodeExpired')
     case 'INVITATION_CODE_DISABLED':
       return t('auth.invitationCodeInvalid')
     default:

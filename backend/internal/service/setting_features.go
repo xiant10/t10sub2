@@ -72,6 +72,11 @@ func (s *SettingService) IsInvitationCodeEnabled(ctx context.Context) bool {
 	return value == "true"
 }
 
+// IsInviteOrRegistrationEnabled 检查是否允许自助注册（开放公开注册或开启仅限邀请码注册）
+func (s *SettingService) IsInviteOrRegistrationEnabled(ctx context.Context) bool {
+	return s.IsRegistrationEnabled(ctx) || s.IsInvitationCodeEnabled(ctx)
+}
+
 // GetCustomMenuItemsRaw returns the raw JSON string of custom_menu_items setting.
 func (s *SettingService) GetCustomMenuItemsRaw(ctx context.Context) string {
 	value, err := s.settingRepo.GetValue(ctx, SettingKeyCustomMenuItems)

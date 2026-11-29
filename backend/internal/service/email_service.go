@@ -659,3 +659,64 @@ func (s *EmailService) buildPasswordResetEmailBody(resetURL, siteName string) st
 </html>
 `, html.EscapeString(siteName), html.EscapeString(resetURL), html.EscapeString(resetURL))
 }
+
+// SendInvitationEmail sends an invitation email containing the registration link and invitation code.
+func (s *EmailService) SendInvitationEmail(ctx context.Context, to, siteName, inviteCode, inviteURL string, expiresAt *time.Time) error {
+	if strings.TrimSpace(siteName) == "" {
+		siteName = "Sub2API"
+	}
+	subject := fmt.Sprintf("[%s] You're invited to register", siteName)
+	body := s.buildInvitationEmailBody(siteName, inviteCode, inviteURL, expiresAt)
+	return s.SendEmail(ctx, to, subject, body)
+}
+
+func (s *EmailService) buildInvitationEmailBody(siteName, inviteCode, inviteURL string, expiresAt *time.Time) string {
+	expiryHTML := ""
+	if expiresAt != nil {
+		expiryHTML = fmt.Sprintf(`<p>This invitation expires on <strong>%s</strong>.</p>`, html.EscapeString(expiresAt.UTC().Format("2006-01-02 15:04 UTC")))
+	}
+	return fmt.Sprintf(`
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif; background-color: #f5f5f5; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%); color: white; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 40px 30px; text-align: center; }
+        .code-box { display: inline-block; background-color: #f8f9fa; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 24px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 18px; font-weight: 600; color: #1e293b; letter-spacing: 0.05em; margin: 16px 0; }
+        .button { display: inline-block; background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%); color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-size: 16px; font-weight: 600; margin: 20px 0; }
+        .info { color: #666; font-size: 14px; line-height: 1.6; margin-top: 16px; }
+        .link-fallback { color: #666; font-size: 12px; word-break: break-all; margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px; }
+        .footer { background-color: #f8f9fa; padding: 20px; text-align: center; color: #999; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>%s</h1>
+        </div>
+        <div class="content">
+            <p style="font-size: 18px; color: #333;">You're Invited!</p>
+            <p style="color: #666;">You have been invited to create an account on <strong>%s</strong>. Click the button below to register with your invitation code:</p>
+            <div><a href="%s" class="button">Accept Invitation &amp; Register</a></div>
+            <div class="info">
+                <p>Invitation Code:</p>
+                <div class="code-box">%s</div>
+                %s
+            </div>
+            <div class="link-fallback">
+                <p>If the button doesn't work, copy and paste this link into your browser:</p>
+                <p>%s</p>
+            </div>
+        </div>
+        <div class="footer">
+            <p>This is an automated email. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>
+`, html.EscapeString(siteName), html.EscapeString(siteName), html.EscapeString(inviteURL), html.EscapeString(inviteCode), expiryHTML, html.EscapeString(inviteURL))
+}

@@ -234,3 +234,78 @@ func TestAuthService_Register_InvitationCodeMissingWhenEnabled(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, ok, "被拒绝的注册不应产生用户")
 }
+
+func TestAuthService_Register_InviteOnlyMode(t *testing.T) {
+	t.Run("allows registration with valid invite code when registration_enabled is false", func(t *testing.T) {
+		const code = "INV-ONLY-001"
+		userRepo := newRaceSafeUserRepo()
+		redeemRepo := &raceSafeRedeemRepo{codes: map[string]*RedeemCode{
+			code: {ID: 10, Code: code, Type: RedeemTypeInvitation, Status: StatusUnused},
+		}}
+		settings := map[string]string{
+			"registration_enabled":    "false",
+			"invitation_code_enabled": "true",
+		}
+		svc := newOAuthEmailFlowAuthService(
+			userRepo,
+			redeemRepo,
+			&refreshTokenCacheStub{},
+			settings,
+			nil,
+			&userPlatformQuotaRepoStub{},
+		)
+
+		token, user, err := svc.RegisterWithVerification(context.Background(), "invited@example.com", "Password123!", "", "", code, "")
+		require.NoError(t, err)
+		require.NotEmpty(t, token)
+		require.NotNil(t, user)
+
+		claimed, err := redeemRepo.GetByCode(context.Background(), code)
+		require.NoError(t, err)
+		require.Equal(t, StatusUsed, claimed.Status)
+	})
+
+	t.Run("rejects registration without invite code in invite-only mode", func(t *testing.T) {
+		userRepo := newRaceSafeUserRepo()
+		redeemRepo := &raceSafeRedeemRepo{codes: map[string]*RedeemCode{}}
+		settings := map[string]string{
+			"registration_enabled":    "false",
+			"invitation_code_enabled": "true",
+		}
+		svc := newOAuthEmailFlowAuthService(
+			userRepo,
+			redeemRepo,
+			&refreshTokenCacheStub{},
+			settings,
+			nil,
+			&userPlatformQuotaRepoStub{},
+		)
+
+		_, _, err := svc.RegisterWithVerification(context.Background(), "uninvited@example.com", "Password123!", "", "", "", "")
+		require.ErrorIs(t, err, ErrInvitationCodeRequired)
+
+		ok, err := userRepo.ExistsByEmail(context.Background(), "uninvited@example.com")
+		require.NoError(t, err)
+		require.False(t, ok)
+	})
+
+	t.Run("rejects registration when both toggles are false", func(t *testing.T) {
+		userRepo := newRaceSafeUserRepo()
+		redeemRepo := &raceSafeRedeemRepo{codes: map[string]*RedeemCode{}}
+		settings := map[string]string{
+			"registration_enabled":    "false",
+			"invitation_code_enabled": "false",
+		}
+		svc := newOAuthEmailFlowAuthService(
+			userRepo,
+			redeemRepo,
+			&refreshTokenCacheStub{},
+			settings,
+			nil,
+			&userPlatformQuotaRepoStub{},
+		)
+
+		_, _, err := svc.RegisterWithVerification(context.Background(), "closed@example.com", "Password123!", "", "", "INV-ANY", "")
+		require.ErrorIs(t, err, ErrRegDisabled)
+	})
+}
