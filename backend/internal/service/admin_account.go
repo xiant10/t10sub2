@@ -17,6 +17,7 @@ import (
 	"github.com/xiant10/t10sub2/internal/config"
 	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 	"github.com/xiant10/t10sub2/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/pkg/operatorscope"
 	"github.com/xiant10/t10sub2/internal/pkg/pagination"
 )
 
@@ -440,6 +441,9 @@ func buildAccountForCreate(input *CreateAccountInput, accountExtra map[string]an
 		Status:      StatusActive,
 		Schedulable: true,
 	}
+	if !account.CanScheduleWithProxyPolicy() {
+		account.Schedulable = false
+	}
 	groupSync := input.GroupSyncEnabled != nil && *input.GroupSyncEnabled
 	if groupSync && input.ProbeEnabled != nil && !*input.ProbeEnabled {
 		return nil, ErrUpstreamBillingGroupSyncRequiresProbe
@@ -503,6 +507,9 @@ func (s *adminServiceImpl) CreateAccount(ctx context.Context, input *CreateAccou
 	}
 	if err := ValidateUpstreamRequestIDHeaderExtra(accountExtra); err != nil {
 		return nil, err
+	}
+	if _, isOperator := operatorscope.From(ctx); isOperator && accountExtra != nil {
+		delete(accountExtra, AllowDirectEgressExtraKey)
 	}
 
 	// 绑定分组
@@ -647,6 +654,7 @@ func (s *adminServiceImpl) UpdateAccount(ctx context.Context, id int64, input *U
 		}
 	}
 	wasOveragesEnabled := account.IsOveragesEnabled()
+	hadProxyOrDirect := account.CanScheduleWithProxyPolicy()
 
 	if input.Name != "" {
 		account.Name = input.Name
@@ -727,6 +735,16 @@ func (s *adminServiceImpl) UpdateAccount(ctx context.Context, id int64, input *U
 				normalizedExtra[key] = v
 			}
 		}
+		if _, isOperator := operatorscope.From(ctx); isOperator {
+			delete(normalizedExtra, AllowDirectEgressExtraKey)
+			if v, ok := account.Extra[AllowDirectEgressExtraKey]; ok {
+				normalizedExtra[AllowDirectEgressExtraKey] = v
+			}
+		} else if _, provided := normalizedExtra[AllowDirectEgressExtraKey]; !provided {
+			if v, ok := account.Extra[AllowDirectEgressExtraKey]; ok {
+				normalizedExtra[AllowDirectEgressExtraKey] = v
+			}
+		}
 		normalizedExtra = prepareCodexFingerprintExtraForUpdate(account, normalizedExtra)
 		account.Extra = normalizedExtra
 		if account.Platform == PlatformAntigravity && wasOveragesEnabled && !account.IsOveragesEnabled() {
@@ -799,6 +817,11 @@ func (s *adminServiceImpl) UpdateAccount(ctx context.Context, id int64, input *U
 			account.ProxyID = input.ProxyID
 		}
 		account.Proxy = nil // 清除关联对象，防止 GORM Save 时根据 Proxy.ID 覆盖 ProxyID
+	}
+	if !account.CanScheduleWithProxyPolicy() {
+		account.Schedulable = false
+	} else if !hadProxyOrDirect && account.Status == StatusActive {
+		account.Schedulable = true
 	}
 	if !reflect.DeepEqual(previousProbeIdentity, upstreamBillingProbeIdentity(account)) && account.Extra != nil {
 		delete(account.Extra, UpstreamBillingProbeExtraKey)
@@ -971,6 +994,9 @@ func (s *adminServiceImpl) UpdateAccountExtra(ctx context.Context, id int64, upd
 	delete(updates, OllamaCloudUsageSnapshotExtraKey)
 	delete(updates, OpenCodeGoUsageAutoRefreshExtraKey)
 	delete(updates, OpenCodeGoUsageSnapshotExtraKey)
+	if _, isOperator := operatorscope.From(ctx); isOperator {
+		delete(updates, AllowDirectEgressExtraKey)
+	}
 	if _, exists := updates[openAILongContextBillingEnabledKey]; exists {
 		account, err := s.accountRepo.GetByID(ctx, id)
 		if err != nil {
@@ -1001,6 +1027,9 @@ func (s *adminServiceImpl) BulkUpdateAccounts(ctx context.Context, input *BulkUp
 	delete(input.Extra, OllamaCloudUsageSnapshotExtraKey)
 	delete(input.Extra, OpenCodeGoUsageAutoRefreshExtraKey)
 	delete(input.Extra, OpenCodeGoUsageSnapshotExtraKey)
+	if _, isOperator := operatorscope.From(ctx); isOperator {
+		delete(input.Extra, AllowDirectEgressExtraKey)
+	}
 
 	if len(input.AccountIDs) == 0 && input.Filters != nil {
 		accountIDs, err := s.resolveBulkUpdateTargetIDs(ctx, input.Filters)
@@ -1036,7 +1065,7 @@ func (s *adminServiceImpl) BulkUpdateAccounts(ctx context.Context, input *BulkUp
 
 	// 预取所有目标账号，供凭据守卫/代理守卫/混合渠道检查共用，避免多次 DB 查询。
 	var cachedTargets []*Account
-	if len(input.Credentials) > 0 || input.ProxyID != nil || needMixedChannelCheck || openAISettings.any() || input.ProbeEnabled != nil || input.RateMultiplier != nil {
+	if len(input.Credentials) > 0 || input.ProxyID != nil || input.Schedulable != nil || needMixedChannelCheck || openAISettings.any() || input.ProbeEnabled != nil || input.RateMultiplier != nil {
 		loaded, err := s.accountRepo.GetByIDs(ctx, input.AccountIDs)
 		if err != nil {
 			return nil, err
@@ -1086,6 +1115,26 @@ func (s *adminServiceImpl) BulkUpdateAccounts(ctx context.Context, input *BulkUp
 			if acc != nil && acc.IsCredentialShadow() {
 				return nil, infraerrors.Newf(http.StatusBadRequest, "SPARK_SHADOW_PROXY_INHERITED",
 					"spark shadow account %d proxy is inherited from its parent and cannot be set in bulk; manage it on the parent account", acc.ID)
+			}
+		}
+	}
+	if input.Schedulable != nil && *input.Schedulable {
+		bulkAllowDirect, hasBulkAllowDirect := input.Extra[AllowDirectEgressExtraKey].(bool)
+		settingValidProxy := input.ProxyID != nil && *input.ProxyID > 0
+		clearingProxy := input.ProxyID != nil && *input.ProxyID == 0
+		if !settingValidProxy && !(hasBulkAllowDirect && bulkAllowDirect) {
+			for _, acc := range cachedTargets {
+				if acc == nil {
+					continue
+				}
+				hasProxy := !clearingProxy && acc.ProxyID != nil && *acc.ProxyID > 0
+				allowsDirect := acc.AllowsDirectEgress()
+				if hasBulkAllowDirect {
+					allowsDirect = bulkAllowDirect
+				}
+				if !hasProxy && !allowsDirect {
+					return nil, ErrAccountProxyRequired
+				}
 			}
 		}
 	}
@@ -1378,6 +1427,15 @@ func (s *adminServiceImpl) SetAccountError(ctx context.Context, id int64, errorM
 }
 
 func (s *adminServiceImpl) SetAccountSchedulable(ctx context.Context, id int64, schedulable bool) (*Account, error) {
+	if schedulable {
+		current, err := s.accountRepo.GetByID(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		if !current.CanScheduleWithProxyPolicy() {
+			return nil, ErrAccountProxyRequired
+		}
+	}
 	if err := s.accountRepo.SetSchedulable(ctx, id, schedulable); err != nil {
 		return nil, err
 	}
@@ -1491,9 +1549,10 @@ func (s *adminServiceImpl) CreateShadow(ctx context.Context, parentID int64, opt
 		ProxyID:         parent.ProxyID,
 		Priority:        priority,
 		Concurrency:     concurrency,
-		Schedulable:     true,
+		Schedulable:     parent.CanScheduleWithProxyPolicy(),
 		Extra: map[string]any{
 			openAILongContextBillingEnabledKey: parent.IsOpenAILongContextBillingEnabled(),
+			AllowDirectEgressExtraKey:          parent.AllowsDirectEgress(),
 		},
 	}
 
@@ -1542,7 +1601,13 @@ func propagateAccountProxyToShadows(ctx context.Context, repo AccountRepository,
 		return fmt.Errorf("list spark shadows for proxy propagation: %w", err)
 	}
 	for _, shadow := range shadows {
+		hadProxyOrDirect := shadow.CanScheduleWithProxyPolicy()
 		shadow.ProxyID = proxyID
+		if !shadow.CanScheduleWithProxyPolicy() {
+			shadow.Schedulable = false
+		} else if !hadProxyOrDirect && shadow.Status == StatusActive {
+			shadow.Schedulable = true
+		}
 		if err := repo.Update(ctx, shadow); err != nil {
 			return fmt.Errorf("update spark shadow %d proxy: %w", shadow.ID, err)
 		}

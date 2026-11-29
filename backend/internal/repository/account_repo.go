@@ -3270,6 +3270,12 @@ func (r *accountRepository) BulkUpdate(ctx context.Context, ids []int64, updates
 		setClauses = append(setClauses, "schedulable = $"+itoa(idx))
 		args = append(args, *updates.Schedulable)
 		idx++
+	} else if updates.ProxyID != nil {
+		if *updates.ProxyID == 0 {
+			setClauses = append(setClauses, "schedulable = CASE WHEN COALESCE((extra->>'allow_direct_egress')::boolean, false) THEN schedulable ELSE false END")
+		} else {
+			setClauses = append(setClauses, "schedulable = CASE WHEN status = 'active' THEN true ELSE schedulable END")
+		}
 	}
 	if updates.ProbeEnabled != nil {
 		if updates.Extra == nil {

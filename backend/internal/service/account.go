@@ -15,6 +15,7 @@ import (
 
 	"github.com/xiant10/t10sub2/internal/config"
 	"github.com/xiant10/t10sub2/internal/domain"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 	"github.com/xiant10/t10sub2/internal/pkg/geminicli"
 	"github.com/xiant10/t10sub2/internal/pkg/openai_compat"
 	"github.com/xiant10/t10sub2/internal/pkg/typesafe"
@@ -116,6 +117,34 @@ const openAIEndpointCapabilitiesCredentialKey = "openai_capabilities"
 // accounts.extra. true forces media routing on, false disables it, and an
 // absent/null value uses provider observations.
 const GrokMediaEligibleExtraKey = "grok_media_eligible"
+
+// AllowDirectEgressExtraKey is an admin-only flag stored in accounts.extra that
+// releases the default proxy/gateway requirement for an account.
+const AllowDirectEgressExtraKey = "allow_direct_egress"
+
+// ErrAccountProxyRequired is returned when an operator or admin tries to enable
+// scheduling on an account that has no proxy/gateway and has not been released
+// by an admin.
+var ErrAccountProxyRequired = infraerrors.BadRequest("ACCOUNT_PROXY_REQUIRED", "a proxy or egress gateway must be attached before this account can be used")
+
+// AllowsDirectEgress reports whether an administrator has released the default
+// proxy/gateway requirement for this account.
+func (a *Account) AllowsDirectEgress() bool {
+	if a == nil || a.Extra == nil {
+		return false
+	}
+	v, ok := a.Extra[AllowDirectEgressExtraKey].(bool)
+	return ok && v
+}
+
+// CanScheduleWithProxyPolicy reports whether the account has a proxy/gateway
+// attached or an administrator has released the proxy requirement.
+func (a *Account) CanScheduleWithProxyPolicy() bool {
+	if a == nil {
+		return false
+	}
+	return (a.ProxyID != nil && *a.ProxyID > 0) || a.AllowsDirectEgress()
+}
 
 const (
 	OpenAIAuthModePersonalAccessToken = "personalAccessToken"

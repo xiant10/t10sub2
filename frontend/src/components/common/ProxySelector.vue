@@ -114,7 +114,8 @@
                 </template>
               </div>
               <div class="truncate text-xs text-gray-500 dark:text-gray-400">
-                {{ proxy.protocol }}://{{ proxy.host }}:{{ proxy.port }}
+                <template v-if="proxy.protocol === 'gateway'">Egress Gateway</template>
+                <template v-else>{{ proxy.protocol }}://{{ proxy.host }}:{{ proxy.port }}</template>
               </div>
             </div>
 
@@ -220,6 +221,9 @@ const selectedLabel = computed(() => {
     return t('admin.accounts.noProxy')
   }
   const proxy = selectedProxy.value
+  if (proxy.protocol === 'gateway') {
+    return `${proxy.name} (Egress Gateway)`
+  }
   return `${proxy.name} (${proxy.protocol}://${proxy.host}:${proxy.port})`
 })
 

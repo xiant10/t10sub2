@@ -26,9 +26,13 @@ func TestOperatorOwnsWhatItCreates(t *testing.T) {
 
 	var made []int64
 	var madeProxies []int64
+	var madeGateways []int64
 	t.Cleanup(func() {
 		for _, id := range made {
 			_, _ = integrationDB.Exec(`DELETE FROM accounts WHERE id = $1`, id)
+		}
+		for _, id := range madeGateways {
+			_, _ = integrationDB.Exec(`DELETE FROM egress_gateways WHERE id = $1`, id)
 		}
 		for _, id := range madeProxies {
 			_, _ = integrationDB.Exec(`DELETE FROM proxies WHERE id = $1`, id)
@@ -44,6 +48,21 @@ func TestOperatorOwnsWhatItCreates(t *testing.T) {
 		made = append(made, a.ID)
 		return a
 	}
+	newGatewayProxy := func(ownerID int64, name string, port int) *service.Proxy {
+		p, err := admin.CreateProxy(ctx, &service.CreateProxyInput{Name: name, Protocol: "http", Host: "127.0.0.1", Port: port, Username: "t10sub2"})
+		require.NoError(t, err)
+		madeProxies = append(madeProxies, p.ID)
+		var gwID int64
+		err = integrationDB.QueryRow(`
+			INSERT INTO egress_gateways (name, token_hash, token_prefix, tunnel_password, local_port, proxy_id, owner_user_id)
+			VALUES ($1, $2, 't10gw_test', 'pw', $3, $4, $5)
+			RETURNING id`,
+			name, "hash-"+name, port, p.ID, ownerID,
+		).Scan(&gwID)
+		require.NoError(t, err)
+		madeGateways = append(madeGateways, gwID)
+		return p
+	}
 	newProxy := func(ctx context.Context, name string) *service.Proxy {
 		p, err := admin.CreateProxy(ctx, &service.CreateProxyInput{Name: name, Protocol: "http", Host: "203.0.113.20", Port: 3128})
 		require.NoError(t, err)
@@ -52,8 +71,8 @@ func TestOperatorOwnsWhatItCreates(t *testing.T) {
 	}
 
 	actx, bctx := operatorscope.With(ctx, alice), operatorscope.With(ctx, bob)
-	ap := newProxy(actx, "alice-proxy")
-	bp := newProxy(bctx, "bob-proxy")
+	ap := newGatewayProxy(alice, "alice-gw", 29101)
+	bp := newGatewayProxy(bob, "bob-gw", 29102)
 	adminProxy := newProxy(ctx, "admin-proxy")
 	a1 := create(actx, "alice-1", &ap.ID)
 	a2 := create(actx, "alice-2", nil)

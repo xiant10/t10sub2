@@ -28,12 +28,11 @@ func operatorAccountPredicate(userID int64) func(*entsql.Selector) {
 	}
 }
 
-// An operator's proxies are the ones it created. Its egress gateways are left
-// out: their local port and password are kept from users.
+// An operator's proxies are the proxies of its active egress gateways.
 func operatorProxyPredicate(userID int64) func(*entsql.Selector) {
 	return func(s *entsql.Selector) {
 		s.Where(entsql.P(func(b *entsql.Builder) {
-			b.WriteString(s.C(dbproxy.FieldID)).WriteString(" IN (SELECT proxy_id FROM operator_proxies WHERE user_id = ").Arg(userID).WriteString(")")
+			b.WriteString(s.C(dbproxy.FieldID)).WriteString(" IN (SELECT proxy_id FROM egress_gateways WHERE owner_user_id = ").Arg(userID).WriteString(" AND revoked_at IS NULL)")
 		}))
 	}
 }
@@ -90,7 +89,7 @@ func (r *operatorResourceRepository) OwnsAccounts(ctx context.Context, userID in
 }
 
 func (r *operatorResourceRepository) OwnsProxies(ctx context.Context, userID int64, ids []int64) (bool, error) {
-	return r.ownsAll(ctx, `SELECT COUNT(DISTINCT proxy_id) FROM operator_proxies WHERE user_id = $1 AND proxy_id = ANY($2)`, userID, ids)
+	return r.ownsAll(ctx, `SELECT COUNT(DISTINCT proxy_id) FROM egress_gateways WHERE owner_user_id = $1 AND revoked_at IS NULL AND proxy_id = ANY($2)`, userID, ids)
 }
 
 func (r *operatorResourceRepository) ownsAll(ctx context.Context, query string, userID int64, ids []int64) (bool, error) {

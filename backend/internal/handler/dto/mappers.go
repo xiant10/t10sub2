@@ -521,17 +521,31 @@ func AccountGroupFromService(ag *service.AccountGroup) *AccountGroup {
 	}
 }
 
+func isEgressGatewayLoopbackProxy(p *service.Proxy) bool {
+	return p != nil && p.Username == service.EgressProxyUsername && (p.Host == "127.0.0.1" || p.Host == "localhost")
+}
+
 func ProxyFromService(p *service.Proxy) *Proxy {
 	if p == nil {
 		return nil
 	}
+	protocol := p.Protocol
+	host := p.Host
+	port := p.Port
+	username := p.Username
+	if isEgressGatewayLoopbackProxy(p) {
+		protocol = "gateway"
+		host = "egress-hub"
+		port = 0
+		username = ""
+	}
 	return &Proxy{
 		ID:             p.ID,
 		Name:           p.Name,
-		Protocol:       p.Protocol,
-		Host:           p.Host,
-		Port:           p.Port,
-		Username:       p.Username,
+		Protocol:       protocol,
+		Host:           host,
+		Port:           port,
+		Username:       username,
 		Status:         p.Status,
 		CreatedAt:      p.CreatedAt,
 		UpdatedAt:      p.UpdatedAt,
@@ -567,6 +581,7 @@ func ProxyWithAccountCountFromService(p *service.ProxyWithAccountCount) *ProxyWi
 
 // ProxyFromServiceAdmin converts a service Proxy to AdminProxy DTO for admin users.
 // It includes the password field - user-facing endpoints must not use this.
+// Egress gateway loopback proxies never expose their internal tunnel password.
 func ProxyFromServiceAdmin(p *service.Proxy) *AdminProxy {
 	if p == nil {
 		return nil
@@ -575,9 +590,13 @@ func ProxyFromServiceAdmin(p *service.Proxy) *AdminProxy {
 	if base == nil {
 		return nil
 	}
+	password := p.Password
+	if isEgressGatewayLoopbackProxy(p) {
+		password = ""
+	}
 	return &AdminProxy{
 		Proxy:    *base,
-		Password: p.Password,
+		Password: password,
 	}
 }
 

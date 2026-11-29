@@ -3244,6 +3244,34 @@
           <ProxyAdBanner />
         </div>
         <ProxySelector v-model="form.proxy_id" :proxies="proxies" />
+        <p v-if="!form.proxy_id && !allowDirectEgress" class="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+          {{ t('admin.accounts.proxyRequiredHint') }}
+        </p>
+        <div v-if="isAdmin" class="mt-2 rounded-lg border border-gray-200 p-3 dark:border-dark-600">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <label class="input-label mb-0">{{ t('admin.accounts.allowDirectEgress') }}</label>
+              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.accounts.allowDirectEgressHint') }}
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="allowDirectEgress = !allowDirectEgress"
+              :class="[
+                'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
+                allowDirectEgress ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
+              ]"
+            >
+              <span
+                :class="[
+                  'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                  allowDirectEgress ? 'translate-x-5' : 'translate-x-0'
+                ]"
+              />
+            </button>
+          </div>
+        </div>
       </div>
 
       <UpstreamRequestIdHeaderField
@@ -4152,6 +4180,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
+import { useAuthStore } from '@/stores/auth'
 
 import {
   claudeModels,
@@ -4291,10 +4320,21 @@ const oauthStepTitle = computed(() => {
 // Platform-specific hints for API Key type
 // 上游ID：直接上游声明请求标识的响应头名，留空不记录。
 const upstreamRequestIdHeader = ref('')
+const authStore = useAuthStore()
+const isAdmin = computed(() => authStore.isAdmin)
+const allowDirectEgress = ref(false)
 const withUpstreamRequestIdHeader = <T extends Record<string, unknown> | undefined>(extra: T): T | Record<string, unknown> => {
   const name = upstreamRequestIdHeader.value.trim()
-  if (!name) return extra
-  return { ...(extra || {}), upstream_request_id_header: name }
+  const addDirect = isAdmin.value && allowDirectEgress.value
+  if (!name && !addDirect) return extra
+  const next: Record<string, unknown> = { ...(extra || {}) }
+  if (name) {
+    next.upstream_request_id_header = name
+  }
+  if (addDirect) {
+    next.allow_direct_egress = true
+  }
+  return next
 }
 
 const baseUrlHint = computed(() => {
@@ -5700,6 +5740,7 @@ const resetForm = () => {
   apiKeyBaseUrl.value = 'https://api.anthropic.com'
   apiKeyValue.value = ''
   upstreamRequestIdHeader.value = ''
+  allowDirectEgress.value = false
   upstreamBillingAutoProbeEnabled.value = true
   upstreamGroupSyncEnabled.value = false
   editQuotaLimit.value = null

@@ -79,6 +79,7 @@ func TestInspectRefuses(t *testing.T) {
 		"private proxy host":     {"/api/v1/admin/proxies", "", `{"name":"p","protocol":"http","host":"10.0.0.5","port":3128}`},
 		"tailscale proxy host":   {"/api/v1/admin/proxies/:id", "2", `{"host":"100.106.63.5"}`},
 		"ipv6 loopback in batch": {"/api/v1/admin/proxies/batch", "", `{"proxies":[{"host":"[::1]","port":1}]}`},
+		"allow direct egress":    {"/api/v1/admin/accounts", "", `{"extra":{"allow_direct_egress":true}}`},
 	} {
 		_, err := Inspect(tc.path, tc.id, []byte(tc.body), noResolve)
 		require.ErrorIs(t, err, ErrRefused, name)

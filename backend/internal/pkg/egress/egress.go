@@ -105,6 +105,20 @@ func Configure(opts Options) error {
 // Enabled reports whether any egress routing is configured.
 func Enabled() bool { return current.Load() != nil }
 
+// RequireProxyEnabled reports whether global require_proxy is active with no
+// default gateway URL configured.
+func RequireProxyEnabled() bool {
+	s := current.Load()
+	return s != nil && s.requireProxy && s.gatewayURL == ""
+}
+
+// DefaultGatewayConfigured reports whether a process-wide default egress gateway
+// URL is configured.
+func DefaultGatewayConfigured() bool {
+	s := current.Load()
+	return s != nil && s.gatewayURL != ""
+}
+
 // Display returns the default gateway's address without credentials, or "".
 func Display() string {
 	s := current.Load()

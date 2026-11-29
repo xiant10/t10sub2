@@ -164,6 +164,8 @@ func (w walker) walk(key string, v any) error {
 		w.opaque = true
 	}
 	switch k := key; {
+	case k == "allow_direct_egress":
+		return fmt.Errorf("%w: only admins may change allow_direct_egress", ErrRefused)
 	case w.opaque:
 	case k == "proxy_id" || k == "backup_proxy_id":
 		return w.ids(v, &w.refs.Proxies)

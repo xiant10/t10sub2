@@ -1938,6 +1938,34 @@
           <ProxyAdBanner />
         </div>
         <ProxySelector v-model="form.proxy_id" :proxies="proxies" />
+        <p v-if="!form.proxy_id && !allowDirectEgress" class="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+          {{ t('admin.accounts.proxyRequiredHint') }}
+        </p>
+        <div v-if="isAdmin" class="mt-2 rounded-lg border border-gray-200 p-3 dark:border-dark-600">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <label class="input-label mb-0">{{ t('admin.accounts.allowDirectEgress') }}</label>
+              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                {{ t('admin.accounts.allowDirectEgressHint') }}
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="allowDirectEgress = !allowDirectEgress"
+              :class="[
+                'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
+                allowDirectEgress ? 'bg-primary-600' : 'bg-gray-200 dark:bg-dark-600'
+              ]"
+            >
+              <span
+                :class="[
+                  'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out',
+                  allowDirectEgress ? 'translate-x-5' : 'translate-x-0'
+                ]"
+              />
+            </button>
+          </div>
+        </div>
       </div>
 
       <UpstreamRequestIdHeaderField
@@ -3419,6 +3447,7 @@
 import { ref, reactive, computed, watch, nextTick, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
+import { useAuthStore } from '@/stores/auth'
 
 import { adminAPI } from '@/api/admin'
 import { useQuotaNotifyState } from '@/composables/useQuotaNotifyState'
@@ -3552,6 +3581,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const appStore = useAppStore()
+const authStore = useAuthStore()
+const isAdmin = computed(() => authStore.isAdmin)
+const allowDirectEgress = ref(false)
 const browserTimeZone = getBrowserTimeZone()
 
 const selectableGroups = computed(() => {
@@ -4698,6 +4730,7 @@ const syncFormFromAccount = (newAccount: Account | null) => {
   mixedScheduling.value = false
   allowOverages.value = false
 	const extra = newAccount.extra as Record<string, unknown> | undefined
+	allowDirectEgress.value = extra?.allow_direct_egress === true
 	mixedScheduling.value = extra?.mixed_scheduling === true
 	allowOverages.value = extra?.allow_overages === true
 	upstreamRequestIdHeader.value = readUpstreamRequestIdHeader(extra)
@@ -6476,6 +6509,20 @@ const handleSubmit = async () => {
         delete newExtra.upstream_request_id_header
       }
       updatePayload.extra = newExtra
+    }
+
+    if (isAdmin.value && !isSparkShadow.value) {
+      const hadAllowDirectEgress = (props.account.extra as Record<string, unknown> | undefined)?.allow_direct_egress === true
+      if (allowDirectEgress.value !== hadAllowDirectEgress || updatePayload.extra) {
+        const currentExtra = (updatePayload.extra as Record<string, unknown>) || (props.account.extra as Record<string, unknown>) || {}
+        const newExtra: Record<string, unknown> = { ...currentExtra }
+        if (allowDirectEgress.value) {
+          newExtra.allow_direct_egress = true
+        } else {
+          newExtra.allow_direct_egress = false
+        }
+        updatePayload.extra = newExtra
+      }
     }
 
     const canContinue = await ensureAntigravityMixedChannelConfirmed(async () => {
