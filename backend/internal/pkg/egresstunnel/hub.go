@@ -364,7 +364,8 @@ func (h *Hub) authenticate(r *http.Request, ws *websocket.Conn) (*session, error
 	if g == nil {
 		return nil, fmt.Errorf("unknown device %s", m.Device)
 	}
-	if !ed25519.Verify(g.dev.PublicKey, signedPayload(r.Host, m.Device, nonce), sig) {
+	if !ed25519.Verify(g.dev.PublicKey, signedPayload(r.Host, m.Device, nonce), sig) &&
+		!ed25519.Verify(g.dev.PublicKey, legacySignedPayload(r.Host, m.Device, nonce), sig) {
 		return nil, fmt.Errorf("device %s: bad signature for host %s", m.Device, r.Host)
 	}
 	s := &session{gw: g, ws: ws, ticket: randomToken(), need: make(chan int, 1), tests: make(chan message), version: cleanVersion(m.Version)}

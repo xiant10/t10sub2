@@ -90,6 +90,12 @@ func signedPayload(host, device, nonce string) []byte {
 	return []byte("t10sub2-egress-control-v1\n" + strings.ToLower(host) + "\n" + device + "\n" + nonce)
 }
 
+// legacySignedPayload is accepted by the hub for gateways built before the
+// sub2api -> t10sub2 rebrand.
+func legacySignedPayload(host, device, nonce string) []byte {
+	return []byte("sub2api-egress-control-v1\n" + strings.ToLower(host) + "\n" + device + "\n" + nonce)
+}
+
 func randomToken() string {
 	b := make([]byte, 32)
 	_, _ = rand.Read(b) // never fails
