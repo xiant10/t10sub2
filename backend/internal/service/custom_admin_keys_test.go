@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 )
 
 func TestScopedAdminKeyValidation(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/gemini"
+	"github.com/xiant10/t10sub2/internal/pkg/gemini"
 	"github.com/google/uuid"
 )
 

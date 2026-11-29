@@ -11,9 +11,9 @@ import (
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
 	"github.com/DATA-DOG/go-sqlmock"
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	dbent "github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 	"github.com/stretchr/testify/require"
 )
 

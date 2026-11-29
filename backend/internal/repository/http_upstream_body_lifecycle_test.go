@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/pkg/tlsfingerprint"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/require"
 )
 

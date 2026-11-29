@@ -13,7 +13,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
 	utls "github.com/refraction-networking/utls"
 	"golang.org/x/net/proxy"
 )

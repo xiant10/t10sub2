@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/ent/paymentauditlog"
-	"github.com/Wei-Shaw/sub2api/internal/payment"
+	"github.com/xiant10/t10sub2/ent/paymentauditlog"
+	"github.com/xiant10/t10sub2/internal/payment"
 	"github.com/stretchr/testify/require"
 )
 

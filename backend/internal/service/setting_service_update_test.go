@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/antigravity"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/antigravity"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 	"github.com/stretchr/testify/require"
 )
 

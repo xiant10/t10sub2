@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/authidentity"
-	"github.com/Wei-Shaw/sub2api/ent/authidentitychannel"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/ent/authidentity"
+	"github.com/xiant10/t10sub2/ent/authidentitychannel"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/suite"
 )
 

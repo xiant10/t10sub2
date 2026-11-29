@@ -2,10 +2,10 @@ package handler
 
 import (
 	"encoding/json"
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/gemini"
-	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/gemini"
+	"github.com/xiant10/t10sub2/internal/server/middleware"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 	"io"

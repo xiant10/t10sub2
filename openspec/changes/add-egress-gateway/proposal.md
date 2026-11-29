@@ -1,6 +1,6 @@
 ## Why
 
-sub2api calls providers directly from the machine it runs on. The only ways to change that are per account: an account proxy, or `custom_base_url`, which works for Anthropic OAuth/setup-token accounts only and puts proxy credentials in the request URL. We want the last hop of every provider call to go through remote gateways, each serving specific accounts, without giving that gateway access to tokens or prompts.
+t10sub2 calls providers directly from the machine it runs on. The only ways to change that are per account: an account proxy, or `custom_base_url`, which works for Anthropic OAuth/setup-token accounts only and puts proxy credentials in the request URL. We want the last hop of every provider call to go through remote gateways, each serving specific accounts, without giving that gateway access to tokens or prompts.
 
 ## What Changes
 
@@ -15,7 +15,7 @@ sub2api calls providers directly from the machine it runs on. The only ways to c
 ## Capabilities
 
 ### New Capabilities
-- `egress-gateway`: default egress routing in sub2api, and the remote tunnel gateway.
+- `egress-gateway`: default egress routing in t10sub2, and the remote tunnel gateway.
 
 ## Impact
 

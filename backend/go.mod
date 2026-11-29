@@ -1,4 +1,4 @@
-module github.com/Wei-Shaw/sub2api
+module github.com/xiant10/t10sub2
 
 go 1.27.4
 

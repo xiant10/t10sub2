@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyurl"
+	"github.com/xiant10/t10sub2/internal/pkg/servertiming"
 
 	"github.com/imroc/req/v3"
 )

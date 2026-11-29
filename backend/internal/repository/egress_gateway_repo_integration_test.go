@@ -17,11 +17,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/egresstunnel"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/require"
 )
 
@@ -121,7 +121,7 @@ func TestEgressEnrollment(t *testing.T) {
 
 	proxy, err := NewProxyRepository(integrationEntClient, integrationDB).GetByID(ctx, g.ProxyID)
 	require.NoError(t, err)
-	require.Equal(t, fmt.Sprintf("http://sub2api:%s@127.0.0.1:%d", in.Password, g.Port), proxy.URL())
+	require.Equal(t, fmt.Sprintf("http://t10sub2:%s@127.0.0.1:%d", in.Password, g.Port), proxy.URL())
 	require.Nil(t, proxy.ExpiresAt)
 	require.Equal(t, service.FallbackModeNone, proxy.FallbackMode)
 }
@@ -417,7 +417,7 @@ func TestEgressServiceEndToEnd(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 5, upd.EffectiveCapacity())
 
-	// A restart of sub2api restores the gateway without its owner doing anything.
+	// A restart of t10sub2 restores the gateway without its owner doing anything.
 	svc.Stop()
 	hub.Close()
 	hub2 := egresstunnel.NewHub(settings, quiet)

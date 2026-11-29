@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"github.com/Wei-Shaw/sub2api/internal/handler/admin"
-	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
+	"github.com/xiant10/t10sub2/internal/handler/admin"
+	"github.com/xiant10/t10sub2/internal/securityaudit"
 )
 
 // AdminHandlers contains all admin-related HTTP handlers
@@ -52,6 +52,7 @@ type Handlers struct {
 	MCPOAuth         *MCPOAuthHandler
 	EgressGateway    *EgressGatewayHandler
 	UserAccount      *UserAccountHandler
+	Operator         *OperatorHandler
 	APIKey           *APIKeyHandler
 	Usage            *UsageHandler
 	Redeem           *RedeemHandler

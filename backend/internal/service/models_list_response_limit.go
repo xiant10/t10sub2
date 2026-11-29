@@ -1,6 +1,6 @@
 package service
 
-import "github.com/Wei-Shaw/sub2api/internal/config"
+import "github.com/xiant10/t10sub2/internal/config"
 
 func resolveModelsListReadLimit(cfg *config.Config) int64 {
 	if cfg != nil && cfg.Gateway.ModelsListReadMaxBytes > 0 {

@@ -1,10 +1,10 @@
 ## Why
 
-`add-egress-gateway` pins accounts to remote gateways, but every gateway needs rathole, a relay port, a token and a proxy record, all set up by the operator. We want other people to run their own gateway and link the accounts they add to it, without any work on the sub2api VM. One gateway must carry hundreds of concurrent requests.
+`add-egress-gateway` pins accounts to remote gateways, but every gateway needs rathole, a relay port, a token and a proxy record, all set up by the operator. We want other people to run their own gateway and link the accounts they add to it, without any work on the t10sub2 VM. One gateway must carry hundreds of concurrent requests.
 
 ## What Changes
 
-- **Built-in tunnel.** The gateway dials out to sub2api over HTTPS/WebSocket. No rathole, ports, domain or inbound access on the gateway side.
+- **Built-in tunnel.** The gateway dials out to t10sub2 over HTTPS/WebSocket. No rathole, ports, domain or inbound access on the gateway side.
 - **Many connections.** One control connection, plus a pool with one data connection per provider connection.
 - **Self-service gateways.** A console user creates a single-use token and runs one command. Ownership, status, capacity and revocation are theirs.
 - **Self-service accounts.** Users add accounts they own, linked to their own gateway. Today only admins can add accounts, and accounts have no owner.
@@ -30,4 +30,4 @@
 - Hiding account sharing from providers, or imitating other clients or networks. A gateway changes the route, nothing else.
 - Sharing accounts whose provider terms do not allow it, including personal subscription logins.
 - Moving an account to another gateway when its own is down.
-- Several sub2api replicas. The hub is in-process; one replica owns all tunnels.
+- Several t10sub2 replicas. The hub is in-process; one replica owns all tunnels.

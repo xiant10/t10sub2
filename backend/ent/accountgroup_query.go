@@ -11,10 +11,10 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/Wei-Shaw/sub2api/ent/account"
-	"github.com/Wei-Shaw/sub2api/ent/accountgroup"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
+	"github.com/xiant10/t10sub2/ent/account"
+	"github.com/xiant10/t10sub2/ent/accountgroup"
+	"github.com/xiant10/t10sub2/ent/group"
+	"github.com/xiant10/t10sub2/ent/predicate"
 )
 
 // AccountGroupQuery is the builder for querying AccountGroup entities.

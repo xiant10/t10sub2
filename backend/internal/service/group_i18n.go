@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/domain"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 )
 
 type GroupI18n = domain.GroupI18n

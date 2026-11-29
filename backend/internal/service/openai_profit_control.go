@@ -67,8 +67,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/timezone"
+	"github.com/xiant10/t10sub2/internal/pkg/ctxkey"
+	"github.com/xiant10/t10sub2/internal/pkg/timezone"
 )
 
 const (

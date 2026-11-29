@@ -40,7 +40,7 @@ type config struct {
 	allowPrivate bool // tests only
 }
 
-// defaultAllowedHosts are the official endpoints of the providers sub2api knows,
+// defaultAllowedHosts are the official endpoints of the providers t10sub2 knows,
 // and the service that shows the exit IP.
 const defaultAllowedHosts = "api.anthropic.com,platform.claude.com,claude.ai," +
 	"api.openai.com,auth.openai.com,chatgpt.com," +
@@ -83,7 +83,7 @@ func loadConfig(getenv func(string) string) (config, error) {
 		}
 	}
 	var err error
-	// Must exceed sub2api's response_header_timeout: a model can be silent that long.
+	// Must exceed t10sub2's response_header_timeout: a model can be silent that long.
 	if cfg.idleTimeout, err = time.ParseDuration(env("EGRESS_IDLE_TIMEOUT", "15m")); err != nil {
 		return config{}, fmt.Errorf("EGRESS_IDLE_TIMEOUT: %w", err)
 	}

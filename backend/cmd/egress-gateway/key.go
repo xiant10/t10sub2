@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
+	"github.com/xiant10/t10sub2/internal/pkg/egresstunnel"
 )
 
 const (

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/xiant10/t10sub2/internal/config"
 	"github.com/go-webauthn/webauthn/webauthn"
 	"github.com/stretchr/testify/require"
 )
@@ -74,9 +74,9 @@ func newPasskeyPwService(t *testing.T, user *User) (*PasskeyService, *passkeyPwR
 	repo := &passkeyPwRepoStub{}
 	svc, err := NewPasskeyService(&config.Config{WebAuthn: config.WebAuthnConfig{
 		Enabled:       true,
-		RPDisplayName: "Sub2API",
-		RPID:          "sub2api.example.com",
-		RPOrigins:     []string{"https://sub2api.example.com"},
+		RPDisplayName: "T10Sub2",
+		RPID:          "t10sub2.example.com",
+		RPOrigins:     []string{"https://t10sub2.example.com"},
 	}}, repo, &passkeyPwSessionStoreStub{}, &passkeyPwUserRepoStub{user: user})
 	require.NoError(t, err)
 	return svc, repo

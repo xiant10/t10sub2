@@ -8,11 +8,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/handler"
-	"github.com/Wei-Shaw/sub2api/internal/managementmcp"
-	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/handler"
+	"github.com/xiant10/t10sub2/internal/managementmcp"
+	"github.com/xiant10/t10sub2/internal/server/middleware"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )

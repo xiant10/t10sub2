@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/payment"
+	"github.com/xiant10/t10sub2/internal/payment"
 	"github.com/stretchr/testify/require"
 )
 

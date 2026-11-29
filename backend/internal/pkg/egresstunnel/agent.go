@@ -20,7 +20,7 @@ import (
 
 // Agent keeps a gateway connected to a hub.
 type Agent struct {
-	HubURL  string // https://sub2api.example.com
+	HubURL  string // https://t10sub2.example.com
 	Device  string
 	Key     ed25519.PrivateKey
 	Version string
@@ -54,7 +54,7 @@ func (a *Agent) parseHub() error {
 	}
 	switch {
 	case u.Host == "":
-		return errors.New("hub URL must look like https://sub2api.example.com")
+		return errors.New("hub URL must look like https://t10sub2.example.com")
 	case u.Scheme == "https":
 	case u.Scheme == "http" && isLoopback(u.Hostname()):
 	default:

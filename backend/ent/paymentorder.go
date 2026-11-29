@@ -10,8 +10,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent/paymentorder"
-	"github.com/Wei-Shaw/sub2api/ent/user"
+	"github.com/xiant10/t10sub2/ent/paymentorder"
+	"github.com/xiant10/t10sub2/ent/user"
 )
 
 // PaymentOrder is the model entity for the PaymentOrder schema.

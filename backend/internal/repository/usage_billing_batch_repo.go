@@ -11,8 +11,8 @@ import (
 	"github.com/lib/pq"
 	"github.com/shopspring/decimal"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/service"
 )
 
 var (

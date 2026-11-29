@@ -3,7 +3,7 @@ package service
 import (
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/antigravity"
+	"github.com/xiant10/t10sub2/internal/pkg/antigravity"
 	"github.com/stretchr/testify/require"
 )
 

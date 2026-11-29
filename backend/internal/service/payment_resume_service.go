@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/payment"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/payment"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 )
 
 const paymentResultReturnPath = "/payment/result"

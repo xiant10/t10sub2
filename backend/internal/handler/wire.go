@@ -1,10 +1,10 @@
 package handler
 
 import (
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/handler/admin"
-	"github.com/Wei-Shaw/sub2api/internal/securityaudit"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/handler/admin"
+	"github.com/xiant10/t10sub2/internal/securityaudit"
+	"github.com/xiant10/t10sub2/internal/service"
 
 	"github.com/google/wire"
 )
@@ -186,6 +186,7 @@ func ProvideHandlers(
 	mcpOAuthHandler *MCPOAuthHandler,
 	egressGatewayHandler *EgressGatewayHandler,
 	userAccountHandler *UserAccountHandler,
+	operatorHandler *OperatorHandler,
 	apiKeyHandler *APIKeyHandler,
 	usageHandler *UsageHandler,
 	redeemHandler *RedeemHandler,
@@ -215,6 +216,7 @@ func ProvideHandlers(
 		MCPOAuth:         mcpOAuthHandler,
 		EgressGateway:    egressGatewayHandler,
 		UserAccount:      userAccountHandler,
+		Operator:         operatorHandler,
 		APIKey:           apiKeyHandler,
 		Usage:            usageHandler,
 		Redeem:           redeemHandler,
@@ -245,6 +247,7 @@ var ProviderSet = wire.NewSet(
 	NewMCPOAuthHandler,
 	NewEgressGatewayHandler,
 	NewUserAccountHandler,
+	NewOperatorHandler,
 	NewAPIKeyHandler,
 	NewUsageHandler,
 	NewRedeemHandler,

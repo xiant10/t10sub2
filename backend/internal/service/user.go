@@ -75,6 +75,12 @@ func (u *User) IsAdmin() bool {
 	return u.Role == RoleAdmin
 }
 
+// IsOperator reports whether the user may manage its own accounts and proxies
+// through a fixed subset of the admin API.
+func (u *User) IsOperator() bool {
+	return u.Role == RoleOperator
+}
+
 func (u *User) IsActive() bool {
 	return u.Status == StatusActive
 }

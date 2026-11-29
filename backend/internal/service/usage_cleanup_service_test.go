@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/config"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
 	"github.com/stretchr/testify/require"
 )
 

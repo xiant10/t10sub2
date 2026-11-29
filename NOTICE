@@ -1,0 +1,18 @@
+T10Sub2
+Copyright (c) 2026 T10Sub2 contributors
+
+This project is a modified fork of Sub2API
+(https://github.com/Wei-Shaw/sub2api),
+Copyright (c) 2026 Wesley Liddick, licensed under the GNU Lesser General
+Public License v3.0 or later. The original LICENSE file is retained.
+
+Modifications from the original:
+- Renamed the project from Sub2API to T10Sub2 (module path, binaries,
+  configuration/environment names, deployment files, docs).
+- Removed upstream sponsor content and the upstream Contributor License
+  Agreement (which names the upstream owner and does not apply to this fork).
+- Added new features on top of the original code (see git history).
+
+T10Sub2 is not affiliated with or endorsed by the original Sub2API authors.
+This notice is provided to satisfy LGPL-3.0 section 4/5 change-marking
+and attribution expectations; it is not legal advice.

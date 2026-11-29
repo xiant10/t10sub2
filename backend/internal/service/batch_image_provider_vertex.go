@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/config"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 )
 
 const (
@@ -470,9 +470,9 @@ func vertexBatchDisplayName(input BatchImageInput) string {
 		return v
 	}
 	if v := strings.TrimSpace(input.BatchID); v != "" {
-		return "sub2api-" + v
+		return "t10sub2-" + v
 	}
-	return "sub2api-image-batch"
+	return "t10sub2-image-batch"
 }
 
 func BuildVertexBatchJSONL(input BatchImageInput) ([]byte, error) {

@@ -1,5 +1,5 @@
 # Build from the repository root:
-#   docker build -f deploy/egress-gateway/Dockerfile -t sub2api-egress-gateway .
+#   docker build -f deploy/egress-gateway/Dockerfile -t t10sub2-egress-gateway .
 ARG GOLANG_IMAGE=golang:1.27.4-alpine
 ARG ALPINE_IMAGE=alpine:3.21
 

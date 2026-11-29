@@ -72,7 +72,7 @@ const plugin = {
     name: 'Test Transport',
     version: '1.0.0',
     requires: {
-      sub2api: '>=0.1.0',
+      t10sub2: '>=0.1.0',
       plugin_protocol: 1,
       transport_api: 1,
       ui_bridge: 1,

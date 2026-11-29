@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

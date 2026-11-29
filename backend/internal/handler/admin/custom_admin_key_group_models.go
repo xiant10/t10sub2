@@ -9,11 +9,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/handler/dto"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/handler/dto"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/pkg/response"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 )
 

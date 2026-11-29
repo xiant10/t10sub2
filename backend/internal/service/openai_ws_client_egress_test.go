@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
 	"github.com/stretchr/testify/require"
 )
 

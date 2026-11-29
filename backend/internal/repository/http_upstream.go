@@ -26,17 +26,17 @@ import (
 	"golang.org/x/mod/semver"
 	"golang.org/x/net/http2"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/accountowner"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	"github.com/Wei-Shaw/sub2api/internal/util/urlvalidator"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/accountowner"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	pkghttputil "github.com/xiant10/t10sub2/internal/pkg/httputil"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyurl"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyutil"
+	"github.com/xiant10/t10sub2/internal/pkg/servertiming"
+	"github.com/xiant10/t10sub2/internal/pkg/tlsfingerprint"
+	"github.com/xiant10/t10sub2/internal/pkg/xai"
+	"github.com/xiant10/t10sub2/internal/service"
+	"github.com/xiant10/t10sub2/internal/util/urlvalidator"
 )
 
 // 默认配置常量

@@ -1,0 +1,7 @@
+interface:
+  display_name: "T10Sub2 Admin"
+  short_description: "Manage T10Sub2 admin accounts and settings"
+  default_prompt: "Use $t10sub2-admin to inspect and manage T10Sub2 backend accounts safely."
+
+policy:
+  allow_implicit_invocation: true

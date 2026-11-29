@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/Wei-Shaw/sub2api/ent/predicate"
-	"github.com/Wei-Shaw/sub2api/ent/securitysecret"
+	"github.com/xiant10/t10sub2/ent/predicate"
+	"github.com/xiant10/t10sub2/ent/securitysecret"
 )
 
 // SecuritySecretUpdate is the builder for updating SecuritySecret entities.

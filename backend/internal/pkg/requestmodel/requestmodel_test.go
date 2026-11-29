@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
+	"github.com/xiant10/t10sub2/internal/pkg/httputil"
 )
 
 func TestFromBodyJSONModel(t *testing.T) {

@@ -20,11 +20,11 @@ import (
 	"testing"
 	"time"
 
-	appconfig "github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
-	"github.com/Wei-Shaw/sub2api/internal/repository"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	appconfig "github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/egresstunnel"
+	"github.com/xiant10/t10sub2/internal/repository"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/require"
 )
 
@@ -154,7 +154,7 @@ func mockProvider(t *testing.T, events int, gap time.Duration) *httptest.Server 
 	return up
 }
 
-// stream runs one call with sub2api's own CONNECT handling and reads it to the end.
+// stream runs one call with t10sub2's own CONNECT handling and reads it to the end.
 func stream(client *http.Client, target string, prompt int) (firstByte time.Duration, err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
@@ -330,12 +330,12 @@ func TestHubCannotWidenTheGateway(t *testing.T) {
 	_, err := stream(clientFor(t, d, up), up.URL, 10)
 	require.ErrorContains(t, err, "Forbidden")
 
-	d.proxy.User = url.UserPassword("sub2api", "wrong-password-wrong-password")
+	d.proxy.User = url.UserPassword("t10sub2", "wrong-password-wrong-password")
 	_, err = stream(clientFor(t, d, up), up.URL, 10)
 	require.ErrorContains(t, err, "Proxy Authentication Required")
 }
 
-// sub2api's own pooled client, with its account limits, through the hub.
+// t10sub2's own pooled client, with its account limits, through the hub.
 func TestHubWithSub2apiClient(t *testing.T) {
 	port, calls := startRecordingProvider(t, localhostCert(t))
 	d := startDialOut(t, hubGatewayConfig(t, "https://localhost:"+port), nil)

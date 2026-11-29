@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ip"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	pkghttputil "github.com/xiant10/t10sub2/internal/pkg/httputil"
+	"github.com/xiant10/t10sub2/internal/pkg/ip"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/server/middleware"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

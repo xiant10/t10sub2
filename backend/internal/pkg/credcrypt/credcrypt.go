@@ -44,15 +44,15 @@ func New(hexKey string) (*Sealer, error) {
 		return nil, errors.New("credentials encryption key must be 64 hex characters (openssl rand -hex 32)")
 	}
 	derive := func(info string) ([]byte, error) { return hkdf.Key(sha256.New, master, nil, info, keySize) }
-	enc, err := derive("sub2api credentials encryption v1")
+	enc, err := derive("t10sub2 credentials encryption v1")
 	if err != nil {
 		return nil, err
 	}
-	nonce, err := derive("sub2api credentials nonce v1")
+	nonce, err := derive("t10sub2 credentials nonce v1")
 	if err != nil {
 		return nil, err
 	}
-	id, err := derive("sub2api credentials key id v1")
+	id, err := derive("t10sub2 credentials key id v1")
 	if err != nil {
 		return nil, err
 	}

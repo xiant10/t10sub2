@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/xiant10/t10sub2/internal/config"
 )
 
 // OpenAI Responses SSE event types are a closed enum for strict clients

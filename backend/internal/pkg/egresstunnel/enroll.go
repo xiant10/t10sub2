@@ -65,7 +65,7 @@ func (a *Agent) Enroll(ctx context.Context, token, publicKey string) (string, er
 		return "", fmt.Errorf("enrolment refused: %s", resp.Status)
 	}
 	if jsonErr != nil || !deviceID.MatchString(out.Data.Device) {
-		return "", errors.New("enrolment: unexpected answer from sub2api")
+		return "", errors.New("enrolment: unexpected answer from t10sub2")
 	}
 	return out.Data.Device, nil
 }

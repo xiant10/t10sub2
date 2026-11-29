@@ -10,10 +10,10 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
-	"github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/response"
+	"github.com/xiant10/t10sub2/internal/server/middleware"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/modelcontextprotocol/go-sdk/oauthex"
 )
@@ -66,7 +66,7 @@ func (h *MCPOAuthHandler) ResourceMetadata(c *gin.Context) {
 	c.JSON(http.StatusOK, oauthex.ProtectedResourceMetadata{
 		Resource: resource, AuthorizationServers: []string{issuer},
 		ScopesSupported: []string{service.MCPOAuthScope}, BearerMethodsSupported: []string{"header"},
-		ResourceName: "Sub2API management",
+		ResourceName: "T10Sub2 management",
 	})
 }
 

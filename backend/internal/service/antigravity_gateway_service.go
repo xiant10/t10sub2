@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/antigravity"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/pkg/antigravity"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
 	"github.com/google/uuid"
 	"github.com/tidwall/gjson"
 )

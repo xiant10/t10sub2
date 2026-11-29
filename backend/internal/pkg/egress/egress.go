@@ -2,7 +2,7 @@
 //
 // When a gateway is configured, provider calls that have no explicit (account)
 // proxy are tunnelled through it with HTTP CONNECT. TLS stays end to end between
-// sub2api and the provider, so the gateway never sees credentials or prompts.
+// t10sub2 and the provider, so the gateway never sees credentials or prompts.
 //
 // Precedence: explicit proxy > bypass host > gateway > direct (no gateway set).
 // There is no direct fallback: if the gateway is down, the call fails. With
@@ -16,8 +16,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/util/urlvalidator"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyurl"
+	"github.com/xiant10/t10sub2/internal/util/urlvalidator"
 )
 
 // ErrPlaintextTarget is returned for http:// and ws:// targets. A forward proxy

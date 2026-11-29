@@ -9,12 +9,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/oauth"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	"github.com/Wei-Shaw/sub2api/internal/util/logredact"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/pkg/oauth"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyurl"
+	"github.com/xiant10/t10sub2/internal/service"
+	"github.com/xiant10/t10sub2/internal/util/logredact"
 
 	"github.com/imroc/req/v3"
 )

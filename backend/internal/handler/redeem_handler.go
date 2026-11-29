@@ -3,11 +3,11 @@ package handler
 import (
 	"strconv"
 
-	"github.com/Wei-Shaw/sub2api/internal/handler/dto"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
-	middleware2 "github.com/Wei-Shaw/sub2api/internal/server/middleware"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/handler/dto"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/pkg/response"
+	middleware2 "github.com/xiant10/t10sub2/internal/server/middleware"
+	"github.com/xiant10/t10sub2/internal/service"
 
 	"github.com/gin-gonic/gin"
 )

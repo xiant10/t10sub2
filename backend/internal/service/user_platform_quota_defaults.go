@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
+	dbent "github.com/xiant10/t10sub2/ent"
 )
 
 // snapshotUserPlatformQuotaDefaults initializes configured limits for a new user.

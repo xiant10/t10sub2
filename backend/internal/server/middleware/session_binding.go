@@ -3,9 +3,9 @@ package middleware
 import (
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ip"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/ip"
+	"github.com/xiant10/t10sub2/internal/service"
 
 	"github.com/gin-gonic/gin"
 )

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
+	"github.com/xiant10/t10sub2/internal/pkg/openai"
 	"github.com/google/uuid"
 )
 
@@ -152,7 +152,7 @@ func resolveCodexOutboundIdentity(candidateUA string) codexOutboundIdentity {
 			originator, pairedUA = openai.CodexCLIOriginator, codexCLIUserAgent
 		}
 	}
-	// 旧配置或账号级 UA 可能仍保存 codex-tui。该身份是 sub2api 默认出口曾经
+	// 旧配置或账号级 UA 可能仍保存 codex-tui。该身份是 t10sub2 默认出口曾经
 	// 使用的风险指纹，必须与 UA 首段一起归一为 CLI，不能只替换 originator。
 	originator, pairedUA, _ = openai.NormalizeCodexClientIdentityToCLI(originator, pairedUA)
 	// 生效版本只有一个来源：规范身份（面板版本号 → 自动同步值 → 内置常量，见

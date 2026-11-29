@@ -1,9 +1,9 @@
-// Command egress-gateway is the remote half of sub2api's egress gateway: an
+// Command egress-gateway is the remote half of t10sub2's egress gateway: an
 // authenticated HTTP CONNECT tunnel limited to an allowlist of provider hosts.
-// TLS stays end to end between sub2api and the provider; this process only
+// TLS stays end to end between t10sub2 and the provider; this process only
 // copies encrypted bytes.
 //
-// With EGRESS_HUB_URL it dials out to sub2api and needs no inbound port.
+// With EGRESS_HUB_URL it dials out to t10sub2 and needs no inbound port.
 // Otherwise it listens on EGRESS_LISTEN.
 //
 //	egress-gateway          run
@@ -22,7 +22,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
+	"github.com/xiant10/t10sub2/internal/pkg/egresstunnel"
 )
 
 // Version is set at build time.

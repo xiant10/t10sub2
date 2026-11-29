@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/securitysecret"
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/ent/securitysecret"
+	"github.com/xiant10/t10sub2/internal/config"
 )
 
 const (

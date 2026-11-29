@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/credcrypt"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/pkg/credcrypt"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/lib/pq"
 )
 
@@ -244,7 +244,7 @@ func rewriteCredentials(ctx context.Context, db *sql.DB, change func(map[string]
 		return 0, err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext('sub2api.credential_encryption'))`); err != nil {
+	if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext('t10sub2.credential_encryption'))`); err != nil {
 		return 0, err
 	}
 	type row struct {

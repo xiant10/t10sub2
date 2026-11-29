@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
-	pkghttputil "github.com/Wei-Shaw/sub2api/internal/pkg/httputil"
+	"github.com/xiant10/t10sub2/internal/pkg/ctxkey"
+	pkghttputil "github.com/xiant10/t10sub2/internal/pkg/httputil"
 	"github.com/stretchr/testify/require"
 )
 

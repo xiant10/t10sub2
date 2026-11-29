@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/geminicli"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai_compat"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/typesafe"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/domain"
+	"github.com/xiant10/t10sub2/internal/pkg/geminicli"
+	"github.com/xiant10/t10sub2/internal/pkg/openai_compat"
+	"github.com/xiant10/t10sub2/internal/pkg/typesafe"
+	"github.com/xiant10/t10sub2/internal/pkg/xai"
 )
 
 type Account struct {

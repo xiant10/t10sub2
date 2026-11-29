@@ -9,13 +9,13 @@ import (
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	dbaccount "github.com/Wei-Shaw/sub2api/ent/account"
-	dbaccountgroup "github.com/Wei-Shaw/sub2api/ent/accountgroup"
-	dbpredicate "github.com/Wei-Shaw/sub2api/ent/predicate"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/xiant10/t10sub2/ent"
+	dbaccount "github.com/xiant10/t10sub2/ent/account"
+	dbaccountgroup "github.com/xiant10/t10sub2/ent/accountgroup"
+	dbpredicate "github.com/xiant10/t10sub2/ent/predicate"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/service"
 )
 
 func (r *accountRepository) ScopedAdminList(ctx context.Context, p pagination.PaginationParams, platform, kind, status, search string, groupID int64) ([]service.Account, int64, error) {

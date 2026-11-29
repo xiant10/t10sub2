@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	dbaccount "github.com/Wei-Shaw/sub2api/ent/account"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/xiant10/t10sub2/ent"
+	dbaccount "github.com/xiant10/t10sub2/ent/account"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/require"
 )
 

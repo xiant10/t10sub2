@@ -3,10 +3,10 @@ package repository
 import (
 	"context"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/userattributedefinition"
-	"github.com/Wei-Shaw/sub2api/ent/userattributevalue"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/ent/userattributedefinition"
+	"github.com/xiant10/t10sub2/ent/userattributevalue"
+	"github.com/xiant10/t10sub2/internal/service"
 )
 
 // UserAttributeDefinitionRepository implementation

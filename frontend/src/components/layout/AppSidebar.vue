@@ -144,6 +144,27 @@
             <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ item.label }}</span>
           </router-link>
         </div>
+
+        <!-- Operators manage their own accounts and proxies on the admin pages. -->
+        <div v-if="authStore.isOperator" class="sidebar-section">
+          <div class="sidebar-section-title" :class="{ 'sidebar-section-title-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">
+            <span class="sidebar-section-title-text" :class="{ 'sidebar-section-title-text-collapsed': sidebarCollapsed }">
+              {{ t('nav.operator') }}
+            </span>
+          </div>
+          <router-link
+            v-for="item in operatorNavItems"
+            :key="item.path"
+            :to="item.path"
+            class="sidebar-link mb-1"
+            :class="{ 'sidebar-link-active': isActive(item.path), 'sidebar-link-collapsed': sidebarCollapsed }"
+            :title="sidebarCollapsed ? item.label : undefined"
+            @click="handleMenuItemClick(item.path)"
+          >
+            <component :is="item.icon" class="h-5 w-5 flex-shrink-0" />
+            <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ item.label }}</span>
+          </router-link>
+        </div>
       </template>
     </nav>
 
@@ -764,13 +785,27 @@ function finalizeNav(items: NavItem[]): NavItem[] {
   return authStore.isSimpleMode ? visible.filter(item => !item.hideInSimpleMode) : visible
 }
 
+// Admin pages opened to operators (see allowOperator in the router).
+const operatorNavItems = computed((): NavItem[] => finalizeNav([
+  { path: '/admin/accounts', label: t('nav.accounts'), icon: GlobeIcon },
+  { path: '/admin/proxies', label: t('nav.proxies'), icon: ServerIcon },
+  { path: '/gateways', label: t('egressGateways.title'), icon: GatewayIcon, featureFlag: flagEgressGateways },
+]))
+
 // User navigation items (for regular users)
-const userNavItems = computed((): NavItem[] => finalizeNav(buildSelfNavItems(true)))
+// Operators get "My gateways" in their Operator section instead.
+const userNavItems = computed((): NavItem[] => {
+  const items = finalizeNav(buildSelfNavItems(true))
+  return authStore.isOperator ? items.filter((item) => item.path !== '/gateways') : items
+})
 
 // Personal navigation items (for admin's "My Account" section, without Dashboard).
 // Admins access 可用渠道 from this section just like regular users — there is no
 // separate admin entry, since the page is purely a user-facing view.
-const personalNavItems = computed((): NavItem[] => finalizeNav(buildSelfNavItems(false)))
+// Admins get "My gateways" in the admin section instead.
+const personalNavItems = computed((): NavItem[] =>
+  finalizeNav(buildSelfNavItems(false)).filter((item) => item.path !== '/gateways'),
+)
 
 // Custom menu items filtered by visibility
 const customMenuItemsForUser = computed(() => {
@@ -810,6 +845,7 @@ const adminNavItems = computed((): NavItem[] => {
     { path: '/admin/plugins', label: t('nav.plugins'), icon: PluginIcon, featureFlag: flagPluginManagement },
     { path: '/admin/announcements', label: t('nav.announcements'), icon: BellIcon },
     { path: '/admin/proxies', label: t('nav.proxies'), icon: ServerIcon },
+    { path: '/gateways', label: t('egressGateways.title'), icon: GatewayIcon, featureFlag: flagEgressGateways },
     {
       path: '/admin/security-audit',
       label: t('nav.securityAudit'),

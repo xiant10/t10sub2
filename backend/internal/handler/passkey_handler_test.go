@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
@@ -117,9 +117,9 @@ func newTencentProtectedPasskeyHandler(t *testing.T) (*PasskeyHandler, *passkeyC
 	t.Helper()
 	cfg := &config.Config{WebAuthn: config.WebAuthnConfig{
 		Enabled:       true,
-		RPDisplayName: "Sub2API",
-		RPID:          "sub2api.example.com",
-		RPOrigins:     []string{"https://sub2api.example.com"},
+		RPDisplayName: "T10Sub2",
+		RPID:          "t10sub2.example.com",
+		RPOrigins:     []string{"https://t10sub2.example.com"},
 	}}
 	repo := &passkeySwitchSettingRepo{
 		value: "true",

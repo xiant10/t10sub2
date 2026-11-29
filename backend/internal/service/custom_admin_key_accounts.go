@@ -9,11 +9,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/domain"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	dbent "github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/internal/domain"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
 )
 
 // ScopedAdminAccounts 只提供受限管理密钥需要的窄接口。

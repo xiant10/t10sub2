@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent/user"
+	"github.com/xiant10/t10sub2/ent/user"
 )
 
 // User is the model entity for the User schema.

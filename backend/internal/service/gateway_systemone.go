@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/typesafe"
+	"github.com/xiant10/t10sub2/internal/pkg/typesafe"
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/sjson"
 )

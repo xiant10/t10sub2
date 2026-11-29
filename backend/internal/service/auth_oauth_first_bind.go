@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
+	dbent "github.com/xiant10/t10sub2/ent"
 
 	entsql "entgo.io/ent/dialect/sql"
 )

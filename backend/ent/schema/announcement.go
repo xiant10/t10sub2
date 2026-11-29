@@ -3,7 +3,7 @@ package schema
 import (
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
+	"github.com/xiant10/t10sub2/internal/domain"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"

@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/response"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/timezone"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/usagestats"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/pkg/response"
+	"github.com/xiant10/t10sub2/internal/pkg/timezone"
+	"github.com/xiant10/t10sub2/internal/pkg/usagestats"
+	"github.com/xiant10/t10sub2/internal/service"
 
 	"github.com/gin-gonic/gin"
 )

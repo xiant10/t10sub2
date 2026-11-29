@@ -6,9 +6,9 @@ import (
 	"log"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/oauth"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/xai"
+	"github.com/xiant10/t10sub2/internal/pkg/oauth"
+	"github.com/xiant10/t10sub2/internal/pkg/openai"
+	"github.com/xiant10/t10sub2/internal/pkg/xai"
 )
 
 // OpenAIOAuthClient interface for OpenAI OAuth operations

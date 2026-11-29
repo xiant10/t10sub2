@@ -585,7 +585,7 @@ function postBridgeResult(
   pendingBridgeRequests.delete(requestID);
   pluginFrame.value.contentWindow.postMessage(
     {
-      source: "sub2api-plugin-host",
+      source: "t10sub2-plugin-host",
       bridge_token: uiSession.value.bridge_token,
       type: `${request.type}.result`,
       request_id: requestID,
@@ -608,7 +608,7 @@ async function handleBridgeMessage(event: MessageEvent): Promise<void> {
   const message = event.data as PluginBridgeMessage;
   if (
     !message ||
-    message.source !== "sub2api-plugin-ui" ||
+    message.source !== "t10sub2-plugin-ui" ||
     message.bridge_token !== uiSession.value.bridge_token
   )
     return;
@@ -626,7 +626,7 @@ async function handleBridgeMessage(event: MessageEvent): Promise<void> {
 
   try {
     switch (message.type) {
-      case "sub2api.plugin.ready":
+      case "t10sub2.plugin.ready":
         uiLoading.value = false;
         break;
       case "config.load": {

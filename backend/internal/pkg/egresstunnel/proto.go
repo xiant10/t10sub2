@@ -1,8 +1,8 @@
-// Package egresstunnel carries provider connections from sub2api to egress
+// Package egresstunnel carries provider connections from t10sub2 to egress
 // gateways that dial out to it, so a gateway needs no inbound port.
 //
 // A gateway holds one control WebSocket and a pool of idle data WebSockets. The
-// hub (in sub2api) exposes each gateway as an HTTP proxy on a loopback port and
+// hub (in t10sub2) exposes each gateway as an HTTP proxy on a loopback port and
 // uses one data WebSocket per proxied connection. See
 // openspec/changes/add-user-egress-gateways/design.md.
 package egresstunnel
@@ -87,7 +87,7 @@ func writeMessage(ctx context.Context, ws *websocket.Conn, m message) error {
 // signedPayload is what a device signs. The host stops another server from
 // relaying this hub's challenge.
 func signedPayload(host, device, nonce string) []byte {
-	return []byte("sub2api-egress-control-v1\n" + strings.ToLower(host) + "\n" + device + "\n" + nonce)
+	return []byte("t10sub2-egress-control-v1\n" + strings.ToLower(host) + "\n" + device + "\n" + nonce)
 }
 
 func randomToken() string {
@@ -127,7 +127,7 @@ func DecodeKey(s string) (ed25519.PublicKey, error) {
 var deviceID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,62}$`)
 
 // Username is the proxy user name of every gateway.
-const Username = "sub2api"
+const Username = "t10sub2"
 
 // ParseDevice reads "id:port:public-key:password".
 func ParseDevice(raw string) (Device, error) {

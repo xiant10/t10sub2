@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/apicompat"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
+	"github.com/xiant10/t10sub2/internal/pkg/apicompat"
+	"github.com/xiant10/t10sub2/internal/pkg/openai"
 )
 
 const compatPromptCacheKeyPrefix = "compat_cc_"

@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/accountowner"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/credcrypt"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/ctxkey"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egresstunnel"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/oauth"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/accountowner"
+	"github.com/xiant10/t10sub2/internal/pkg/credcrypt"
+	"github.com/xiant10/t10sub2/internal/pkg/ctxkey"
+	"github.com/xiant10/t10sub2/internal/pkg/egresstunnel"
+	"github.com/xiant10/t10sub2/internal/pkg/oauth"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/require"
 )
 

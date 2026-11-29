@@ -36,6 +36,7 @@
           :options="roleOptions"
           :searchable="false"
         />
+        <p v-if="form.role === 'operator'" class="input-hint">{{ t('admin.users.roleHint') }}</p>
       </div>
       <div>
         <label class="input-label">{{ t('admin.users.notes') }}</label>
@@ -103,6 +104,7 @@ const { t } = useI18n(); const appStore = useAppStore(); const { copyToClipboard
 const submitting = ref(false); const passwordCopied = ref(false)
 const roleOptions = computed(() => [
   { value: 'user', label: t('admin.users.roles.user') },
+  { value: 'operator', label: t('admin.users.roles.operator') },
   { value: 'admin', label: t('admin.users.roles.admin') }
 ])
 const form = reactive({

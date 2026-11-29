@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/util/urlvalidator"
+	"github.com/xiant10/t10sub2/internal/util/urlvalidator"
 )
 
 // ConnectTimeout bounds the wait for a proxy's CONNECT response. A reverse tunnel

@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
+	"github.com/xiant10/t10sub2/internal/pkg/servertiming"
 	"github.com/gin-gonic/gin"
 )
 

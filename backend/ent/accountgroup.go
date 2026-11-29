@@ -9,9 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent/account"
-	"github.com/Wei-Shaw/sub2api/ent/accountgroup"
-	"github.com/Wei-Shaw/sub2api/ent/group"
+	"github.com/xiant10/t10sub2/ent/account"
+	"github.com/xiant10/t10sub2/ent/accountgroup"
+	"github.com/xiant10/t10sub2/ent/group"
 )
 
 // AccountGroup is the model entity for the AccountGroup schema.

@@ -14,6 +14,8 @@ const (
 const (
 	RoleAdmin = "admin"
 	RoleUser  = "user"
+	// RoleOperator manages only the accounts and proxies it created.
+	RoleOperator = "operator"
 )
 
 // Platform constants

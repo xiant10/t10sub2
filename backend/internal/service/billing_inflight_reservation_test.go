@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
+	"github.com/xiant10/t10sub2/internal/config"
 	gocache "github.com/patrickmn/go-cache"
 	"github.com/stretchr/testify/require"
 )
@@ -449,7 +449,7 @@ func attachInflightSnapshot(svc *GatewayService, snap *inflightSnapshotCacheStub
 func TestInflightEstimate_AccountMappingNoDBAndBoundedMemory(t *testing.T) {
 	// HeapAlloc is process-wide: unrelated background work in other service
 	// tests must not be counted as memory retained by this estimate path.
-	const childEnv = "SUB2API_BILLING_HEAP_TEST_CHILD"
+	const childEnv = "T10SUB2_BILLING_HEAP_TEST_CHILD"
 	if os.Getenv(childEnv) != "1" {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()

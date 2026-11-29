@@ -4,8 +4,8 @@ OpenAI retired GPT-5.5 from Codex with ChatGPT sign-in on October 14,
 2026 at 19:00 UTC (October 15 at 03:00 in Asia/Shanghai). Official API access
 is unaffected. See the [official migration notice](https://learn.chatgpt.com/docs/models#gpt-55-retirement).
 
-Sub2API applies this distinction to the upstream account, not the key used by
-clients to authenticate to Sub2API:
+T10Sub2 applies this distinction to the upstream account, not the key used by
+clients to authenticate to T10Sub2:
 
 - OpenAI OAuth and SetupToken accounts, including credential shadows, cannot
   serve GPT-5.5. Normal, sticky, and compact scheduling exclude these targets.

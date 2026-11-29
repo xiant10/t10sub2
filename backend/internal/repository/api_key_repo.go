@@ -10,15 +10,15 @@ import (
 	"strings"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/apikey"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/schema/mixins"
-	"github.com/Wei-Shaw/sub2api/ent/user"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/ent/apikey"
+	"github.com/xiant10/t10sub2/ent/group"
+	"github.com/xiant10/t10sub2/ent/schema/mixins"
+	"github.com/xiant10/t10sub2/ent/user"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/lib/pq"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"

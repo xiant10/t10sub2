@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Wei-Shaw/sub2api/ent"
+	"github.com/xiant10/t10sub2/ent"
 )
 
 // The APIKeyFunc type is an adapter to allow the use of ordinary

@@ -23,11 +23,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyurl"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/proxyutil"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/servertiming"
-	"github.com/Wei-Shaw/sub2api/internal/util/urlvalidator"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyurl"
+	"github.com/xiant10/t10sub2/internal/pkg/proxyutil"
+	"github.com/xiant10/t10sub2/internal/pkg/servertiming"
+	"github.com/xiant10/t10sub2/internal/util/urlvalidator"
 )
 
 // Transport 连接池默认配置

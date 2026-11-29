@@ -39,7 +39,7 @@ for filename in (
              "config", "--format", "json"],
             env=env, check=True, capture_output=True, text=True,
         )
-        actual = json.loads(result.stdout)["services"]["sub2api"]["environment"][key]
+        actual = json.loads(result.stdout)["services"]["t10sub2"]["environment"][key]
         assert actual == (value or ""), f"{path}: override {value!r} rendered as {actual!r}"
 
 print("docker compose simple mode environment test passed")

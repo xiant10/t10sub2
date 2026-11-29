@@ -3,7 +3,7 @@
 Builds on `add-egress-gateway` (CONNECT tunnels, account proxies, `require_proxy`). There, gateways belong to the operator. Here they belong to users, who are not trusted by each other, and whose machines are not trusted by the VM.
 
 ```
- sub2api (VM)                                        user's machine, behind NAT
+ t10sub2 (VM)                                        user's machine, behind NAT
  account ─▶ proxy http://127.0.0.1:20007
                 │ one loopback listener per gateway
                 ▼
@@ -53,7 +53,7 @@ Loss on one TCP connection stalls everything multiplexed on it, and caps its thr
 The hub asks for connections with `need`; the gateway opens them. The gateway never sends on a data connection before the hub does, and the hub accepts no streams towards the VM.
 
 ### D3: A loopback listener per gateway
-The hub exposes each gateway as an ordinary HTTP proxy on a fixed `127.0.0.1` port. Every client (HTTP, fingerprint, WebSocket, OAuth, plugins) works without change. A custom dialer was rejected: several clients build their own transport and would bypass it. Ports stay inside the sub2api process or container. A password per gateway keeps other local processes out, and the gateway checks it.
+The hub exposes each gateway as an ordinary HTTP proxy on a fixed `127.0.0.1` port. Every client (HTTP, fingerprint, WebSocket, OAuth, plugins) works without change. A custom dialer was rejected: several clients build their own transport and would bypass it. Ports stay inside the t10sub2 process or container. A password per gateway keeps other local processes out, and the gateway checks it.
 
 ### D4: Authentication
 Each device has an Ed25519 key that never leaves it. The hub sends a nonce; the device signs a fixed prefix, the hub's host name, the device ID and the nonce. The host name stops a rogue server relaying the signature. Data connections present a random ticket issued over the control connection. A new control connection replaces the old one.
@@ -87,7 +87,7 @@ The allowlist, port 443 and the public-address check run in the gateway, from it
 Ports are never reused, so a proxy kept by the accounts of a revoked gateway cannot start to point at someone else's. Such a proxy stays, inactive, so that its accounts fail instead of going direct.
 
 ### D9: Users cannot choose an arbitrary route
-User endpoints take a gateway ID they own, never a proxy address. They accept OAuth logins, and API keys with the provider's official base URL only, because a custom URL would make sub2api call hosts of the user's choice. Proxy records of gateways have no expiry and fallback `none`, and admin edits to them are refused.
+User endpoints take a gateway ID they own, never a proxy address. They accept OAuth logins, and API keys with the provider's official base URL only, because a custom URL would make t10sub2 call hosts of the user's choice. Proxy records of gateways have no expiry and fallback `none`, and admin edits to them are refused.
 
 ### D10: Sign-in goes through the gateway
 OAuth sessions are bound to the user and gateway. If the gateway is missing or offline, the exchange fails. About 25 places ignored a failed proxy lookup and went on without that proxy; they now fail. An account whose proxy was deleted gets one that never works. The server creates the account itself and returns no tokens.
@@ -108,7 +108,7 @@ The owner's consent is not the provider's permission. Only account types the ope
 ### D13: Credentials at rest
 Secret fields of `accounts.credentials` are encrypted one by one, in the database and in the scheduler's Redis cache. Encryption is deterministic (AES-256-GCM, nonce derived from the field and value), because SQL compares secrets: compare-and-swap updates, and accounts that share an API key. Equal secrets are therefore visible as equal.
 
-It has its own key, `CREDENTIALS_ENCRYPTION_KEY`. The TOTP key was rejected: it is generated when missing, and would be lost with the process. Plain secrets are encrypted at startup in one transaction. sub2api refuses to start when stored secrets need a key it does not have. `-credentials decrypt` undoes it. The key is required for user accounts and optional otherwise.
+It has its own key, `CREDENTIALS_ENCRYPTION_KEY`. The TOTP key was rejected: it is generated when missing, and would be lost with the process. Plain secrets are encrypted at startup in one transaction. t10sub2 refuses to start when stored secrets need a key it does not have. `-credentials decrypt` undoes it. The key is required for user accounts and optional otherwise.
 
 ## Threats
 

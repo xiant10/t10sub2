@@ -3,15 +3,17 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"sort"
 	"strings"
 	"time"
 
-	dbent "github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/proxy"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/pagination"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	dbent "github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/ent/proxy"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/pkg/operatorscope"
+	"github.com/xiant10/t10sub2/internal/pkg/pagination"
+	"github.com/xiant10/t10sub2/internal/service"
 
 	entsql "entgo.io/ent/dialect/sql"
 )
@@ -34,7 +36,18 @@ func newProxyRepositoryWithSQL(client *dbent.Client, sqlq sqlExecutor) *proxyRep
 }
 
 func (r *proxyRepository) Create(ctx context.Context, proxyIn *service.Proxy) error {
-	builder := r.client.Proxy.Create().
+	if _, ok := operatorscope.From(ctx); ok {
+		return r.createOwnedProxy(ctx, proxyIn)
+	}
+	created, err := newProxyCreate(r.client, proxyIn).Save(ctx)
+	if err == nil {
+		applyProxyEntityToService(proxyIn, created)
+	}
+	return err
+}
+
+func newProxyCreate(client *dbent.Client, proxyIn *service.Proxy) *dbent.ProxyCreate {
+	builder := client.Proxy.Create().
 		SetName(proxyIn.Name).
 		SetProtocol(proxyIn.Protocol).
 		SetHost(proxyIn.Host).
@@ -55,11 +68,36 @@ func (r *proxyRepository) Create(ctx context.Context, proxyIn *service.Proxy) er
 		builder.SetBackupProxyID(*proxyIn.BackupProxyID)
 	}
 
-	created, err := builder.Save(ctx)
-	if err == nil {
-		applyProxyEntityToService(proxyIn, created)
+	return builder
+}
+
+// createOwnedProxy saves an operator's proxy and its owner in one transaction.
+func (r *proxyRepository) createOwnedProxy(ctx context.Context, proxyIn *service.Proxy) error {
+	client := r.client
+	var exec sqlExecutor = r.sql
+	tx, err := r.client.Tx(ctx)
+	if err != nil && !errors.Is(err, dbent.ErrTxStarted) {
+		return err
 	}
-	return err
+	if err == nil {
+		defer func() { _ = tx.Rollback() }()
+		client = tx.Client()
+		exec = tx.Client()
+	}
+	created, err := newProxyCreate(client, proxyIn).Save(ctx)
+	if err != nil {
+		return err
+	}
+	if err := recordOperatorProxy(ctx, exec, created.ID); err != nil {
+		return err
+	}
+	if tx != nil {
+		if err := tx.Commit(); err != nil {
+			return err
+		}
+	}
+	applyProxyEntityToService(proxyIn, created)
+	return nil
 }
 
 func (r *proxyRepository) GetByID(ctx context.Context, id int64) (*service.Proxy, error) {
@@ -289,7 +327,7 @@ func (r *proxyRepository) List(ctx context.Context, params pagination.Pagination
 
 // ListWithFilters lists proxies with optional filtering by protocol, status, and search query
 func (r *proxyRepository) ListWithFilters(ctx context.Context, params pagination.PaginationParams, protocol, status, search string) ([]service.Proxy, *pagination.PaginationResult, error) {
-	q := r.client.Proxy.Query()
+	q := scopeProxyQuery(ctx, r.client.Proxy.Query())
 	if protocol != "" {
 		q = q.Where(proxy.ProtocolEQ(protocol))
 	}
@@ -327,7 +365,7 @@ func (r *proxyRepository) ListWithFilters(ctx context.Context, params pagination
 
 // ListWithFiltersAndAccountCount lists proxies with filters and includes account count per proxy
 func (r *proxyRepository) ListWithFiltersAndAccountCount(ctx context.Context, params pagination.PaginationParams, protocol, status, search string) ([]service.ProxyWithAccountCount, *pagination.PaginationResult, error) {
-	q := r.client.Proxy.Query()
+	q := scopeProxyQuery(ctx, r.client.Proxy.Query())
 	if protocol != "" {
 		q = q.Where(proxy.ProtocolEQ(protocol))
 	}
@@ -441,7 +479,7 @@ func proxyListOrder(params pagination.PaginationParams) []func(*entsql.Selector)
 }
 
 func (r *proxyRepository) ListActive(ctx context.Context) ([]service.Proxy, error) {
-	proxies, err := r.client.Proxy.Query().
+	proxies, err := scopeProxyQuery(ctx, r.client.Proxy.Query()).
 		Where(proxy.StatusEQ(service.StatusActive)).
 		All(ctx)
 	if err != nil {
@@ -484,12 +522,14 @@ func (r *proxyRepository) CountAccountsByProxyID(ctx context.Context, proxyID in
 }
 
 func (r *proxyRepository) ListAccountSummariesByProxyID(ctx context.Context, proxyID int64) ([]service.ProxyAccountSummary, error) {
+	operatorID, _ := operatorscope.From(ctx)
 	rows, err := r.sql.QueryContext(ctx, `
 		SELECT id, name, platform, type, notes
 		FROM accounts
 		WHERE proxy_id = $1 AND deleted_at IS NULL
+		  AND ($2::bigint = 0 OR id IN (SELECT account_id FROM operator_accounts WHERE user_id = $2))
 		ORDER BY id DESC
-	`, proxyID)
+	`, proxyID, operatorID)
 	if err != nil {
 		return nil, err
 	}
@@ -554,7 +594,7 @@ func (r *proxyRepository) GetAccountCountsForProxies(ctx context.Context) (count
 
 // ListActiveWithAccountCount returns all active proxies with account count, sorted by creation time descending
 func (r *proxyRepository) ListActiveWithAccountCount(ctx context.Context) ([]service.ProxyWithAccountCount, error) {
-	proxies, err := r.client.Proxy.Query().
+	proxies, err := scopeProxyQuery(ctx, r.client.Proxy.Query()).
 		Where(proxy.StatusEQ(service.StatusActive)).
 		Order(dbent.Desc(proxy.FieldCreatedAt)).
 		All(ctx)

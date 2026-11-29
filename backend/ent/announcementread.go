@@ -9,9 +9,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent/announcement"
-	"github.com/Wei-Shaw/sub2api/ent/announcementread"
-	"github.com/Wei-Shaw/sub2api/ent/user"
+	"github.com/xiant10/t10sub2/ent/announcement"
+	"github.com/xiant10/t10sub2/ent/announcementread"
+	"github.com/xiant10/t10sub2/ent/user"
 )
 
 // AnnouncementRead is the model entity for the AnnouncementRead schema.

@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/tlsfingerprint"
 	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/require"
 )
@@ -373,7 +373,7 @@ func TestOpenAIFirstOutputStageUnlinkFailurePermanentlyFallsBackToMemoryAndRetri
 	createCalls := 0
 	stage.createTemp = func() (*os.File, error) {
 		createCalls++
-		return os.CreateTemp("", "sub2api-openai-first-output-fallback-*")
+		return os.CreateTemp("", "t10sub2-openai-first-output-fallback-*")
 	}
 	removeCalls := 0
 	stage.removeFile = func(path string) error {

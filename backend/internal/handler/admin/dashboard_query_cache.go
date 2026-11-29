@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/usagestats"
+	"github.com/xiant10/t10sub2/internal/pkg/usagestats"
 )
 
 var (

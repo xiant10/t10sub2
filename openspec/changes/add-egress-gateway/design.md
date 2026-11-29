@@ -8,21 +8,21 @@ Motivation is in proposal.md. What matters for the design:
 - Proxying is already done with CONNECT for https targets, so TLS is end to end.
 
 ```
- client ──▶ sub2api ══ CONNECT + Basic auth ══▶ egress-gateway ──▶ provider:443
+ client ──▶ t10sub2 ══ CONNECT + Basic auth ══▶ egress-gateway ──▶ provider:443
               └───────────── provider TLS, end to end ──────────────┘
 ```
 
 ### Target deployment
 
-sub2api runs on a cloud VM. Each Mac mini serves specific accounts and connects out through its own rathole service, so each account keeps one fixed exit IP.
+t10sub2 runs on a cloud VM. Each Mac mini serves specific accounts and connects out through its own rathole service, so each account keeps one fixed exit IP.
 
 ```
  cloud VM                                             Mac minis (behind NAT)
- sub2api ─ account A ─▶ 127.0.0.1:18081 ═ rathole ═▶ egress-gateway (mini1) ──▶ provider
+ t10sub2 ─ account A ─▶ 127.0.0.1:18081 ═ rathole ═▶ egress-gateway (mini1) ──▶ provider
          └ account B ─▶ 127.0.0.1:18082 ═ rathole ═▶ egress-gateway (mini2) ──▶ provider
 ```
 
-Each gateway is an ordinary HTTP proxy in sub2api, and the account's proxy setting is the mapping. `require_proxy` closes the gap for an account that has none. The default gateway (`proxy_url`) stays available for a single shared gateway.
+Each gateway is an ordinary HTTP proxy in t10sub2, and the account's proxy setting is the mapping. `require_proxy` closes the gap for an account that has none. The default gateway (`proxy_url`) stays available for a single shared gateway.
 
 ## Goals / Non-Goals
 
@@ -81,7 +81,7 @@ The idle timer covers both directions together, because a model can be silent on
 The gateway adds no headers, so the provider sees only the gateway's IP address.
 
 ### D7: Small, separate program
-`cmd/egress-gateway` uses the standard library only and builds into its own image. A general proxy (Squid, Caddy forwardproxy) also works, since sub2api only needs CONNECT with Basic auth. Ours makes the allowlist and private-address checks mandatory.
+`cmd/egress-gateway` uses the standard library only and builds into its own image. A general proxy (Squid, Caddy forwardproxy) also works, since t10sub2 only needs CONNECT with Basic auth. Ours makes the allowlist and private-address checks mandatory.
 
 ### D8: Refuse instead of going direct
 With accounts pinned to gateways there is usually no default one, and an account whose proxy was removed would go out from the VM. With `require_proxy`, such calls fail with `ErrProxyRequired`. Clients that only take a proxy URL get an unresolvable `.invalid` address. Bypassed and local targets still work.
@@ -101,7 +101,7 @@ The client cancelling never counts as a tunnel failure.
 Gemini and Vertex batch image calls used a shared client that ignored the account's proxy. They now use it. This applies whether or not egress routing is configured.
 
 ### D11: Same call, different address
-A call through a gateway must reach the provider as the same call sub2api would make directly: same TLS offer, HTTP version, headers and body. Only the source address and the TCP connection differ. Three rules apply to our own tunnels (as defined in D9):
+A call through a gateway must reach the provider as the same call t10sub2 would make directly: same TLS offer, HTTP version, headers and body. Only the source address and the TCP connection differ. Three rules apply to our own tunnels (as defined in D9):
 
 - **HTTP/2 stays HTTP/2.** The existing fallback to HTTP/1.1 after HTTP/2 errors through a proxy is skipped, because a tunnel cannot cause them.
 - **The tunnel is never named upstream.** Accounts with a custom base URL append their proxy, password included, to the request URL; tunnels are left out.
@@ -123,7 +123,7 @@ A call through a gateway must reach the provider as the same call sub2api would 
 | Download of generated images from provider CDNs | No |
 | CRS sync, captcha, payments, login providers, pricing, updates, S3 | No |
 
-Uncovered rows go out as before. If the goal is that no provider-related traffic leaves the sub2api host directly, enforce it with that host's firewall.
+Uncovered rows go out as before. If the goal is that no provider-related traffic leaves the t10sub2 host directly, enforce it with that host's firewall.
 
 ## Limits
 
@@ -141,7 +141,7 @@ Uncovered rows go out as before. If the goal is that no provider-related traffic
 1. Deploy one gateway and check it with curl (deploy/egress-gateway/README.md).
 2. Add it as a proxy on one test account and watch streaming.
 3. Add the other gateways and assign every account.
-4. Set `GATEWAY_EGRESS_REQUIRE_PROXY=true` and restart sub2api.
+4. Set `GATEWAY_EGRESS_REQUIRE_PROXY=true` and restart t10sub2.
 5. Roll back by unsetting it and clearing the account proxies. There is no data to migrate.
 
 ## Open Questions

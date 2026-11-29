@@ -3,7 +3,7 @@ package schema
 import (
 	"fmt"
 
-	"github.com/Wei-Shaw/sub2api/ent/schema/mixins"
+	"github.com/xiant10/t10sub2/ent/schema/mixins"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"

@@ -5,9 +5,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/ent/setting"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/ent/setting"
+	"github.com/xiant10/t10sub2/internal/service"
 )
 
 // SetContentModerationConfig holds live group rows until the setting is written.

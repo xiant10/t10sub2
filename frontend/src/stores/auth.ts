@@ -96,6 +96,11 @@ export const useAuthStore = defineStore('auth', () => {
     return user.value?.role === 'admin'
   })
 
+  // Operators may manage the accounts and proxies they created.
+  const isOperator = computed(() => {
+    return user.value?.role === 'operator'
+  })
+
   const isSimpleMode = computed(() => runMode.value === 'simple')
   const hasPendingAuthSession = computed(() => pendingAuthSession.value !== null)
 
@@ -498,6 +503,7 @@ export const useAuthStore = defineStore('auth', () => {
     // Computed
     isAuthenticated,
     isAdmin,
+    isOperator,
     isSimpleMode,
     hasPendingAuthSession,
 

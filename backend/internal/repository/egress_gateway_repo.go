@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/lib/pq"
 )
 
@@ -170,7 +170,7 @@ func (r *egressGatewayRepository) Enroll(ctx context.Context, in service.EgressE
 		}
 
 		// Ports only go up: one that was ever used stays with its old proxy record.
-		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext('sub2api.egress_gateway_port'))`); err != nil {
+		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext('t10sub2.egress_gateway_port'))`); err != nil {
 			return err
 		}
 		last := in.PortBase + in.PortCount - 1
@@ -271,7 +271,7 @@ func (r *egressGatewayRepository) Revoke(ctx context.Context, ownerID, id int64)
 		if err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, `SELECT set_config('sub2api.egress_gateway_write', 'on', true)`); err != nil {
+		if _, err := tx.ExecContext(ctx, `SELECT set_config('t10sub2.egress_gateway_write', 'on', true)`); err != nil {
 			return err
 		}
 		// Accounts keep the dead proxy, so that they fail instead of going direct.

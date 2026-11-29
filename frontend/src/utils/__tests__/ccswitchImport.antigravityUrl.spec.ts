@@ -6,11 +6,11 @@ describe('Antigravity CC Switch endpoint', () => {
     ['https://api.example.com', 'https://api.example.com/antigravity'],
     ['https://api.example.com/', 'https://api.example.com/antigravity'],
     ['https://api.example.com///', 'https://api.example.com/antigravity'],
-    ['https://api.example.com/sub2api/', 'https://api.example.com/sub2api/antigravity']
+    ['https://api.example.com/t10sub2/', 'https://api.example.com/t10sub2/antigravity']
   ])('joins the platform path onto %s for both clients', (baseUrl, endpoint) => {
     for (const clientType of ['claude', 'gemini'] as const) {
       const url = new URL(buildCcSwitchImportDeeplink({
-        baseUrl, clientType, platform: 'antigravity', providerName: 'Sub2API',
+        baseUrl, clientType, platform: 'antigravity', providerName: 'T10Sub2',
         apiKey: 'sk-test', usageScript: 'return true'
       }))
       expect(url.searchParams.get('endpoint')).toBe(endpoint)

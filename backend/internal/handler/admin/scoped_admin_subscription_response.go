@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
 	"github.com/gin-gonic/gin"
 )
 

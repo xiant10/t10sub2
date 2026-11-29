@@ -6,9 +6,9 @@ import (
 	"errors"
 
 	entsql "entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent"
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/ent"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/google/wire"
 	"github.com/redis/go-redis/v9"
 )
@@ -102,6 +102,7 @@ var ProviderSet = wire.NewSet(
 	NewPluginRepository,
 	NewEgressGatewayRepository,
 	NewUserAccountRepository,
+	NewOperatorResourceRepository,
 	NewPluginKVStore,
 	NewChannelRepository,
 	NewChannelMonitorRepository,

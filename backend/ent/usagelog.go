@@ -10,12 +10,12 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/Wei-Shaw/sub2api/ent/account"
-	"github.com/Wei-Shaw/sub2api/ent/apikey"
-	"github.com/Wei-Shaw/sub2api/ent/group"
-	"github.com/Wei-Shaw/sub2api/ent/usagelog"
-	"github.com/Wei-Shaw/sub2api/ent/user"
-	"github.com/Wei-Shaw/sub2api/ent/usersubscription"
+	"github.com/xiant10/t10sub2/ent/account"
+	"github.com/xiant10/t10sub2/ent/apikey"
+	"github.com/xiant10/t10sub2/ent/group"
+	"github.com/xiant10/t10sub2/ent/usagelog"
+	"github.com/xiant10/t10sub2/ent/user"
+	"github.com/xiant10/t10sub2/ent/usersubscription"
 )
 
 // UsageLog is the model entity for the UsageLog schema.

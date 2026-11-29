@@ -4,7 +4,7 @@ services:
     build:
       context: ../..
       dockerfile: deploy/egress-gateway/Dockerfile
-    container_name: sub2api-egress-gateway
+    container_name: t10sub2-egress-gateway
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]

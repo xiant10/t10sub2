@@ -428,7 +428,7 @@ func TestOnlyConnectIsProxied(t *testing.T) {
 
 func TestAgentRefusesUnsafeHubs(t *testing.T) {
 	dev, key := newDevice(t, "mini1")
-	for _, u := range []string{"http://sub2api.example.com", "ftp://x", "sub2api.example.com", ""} {
+	for _, u := range []string{"http://t10sub2.example.com", "ftp://x", "t10sub2.example.com", ""} {
 		require.Error(t, (&Agent{HubURL: u, Device: dev.ID, Key: key}).Run(context.Background()), u)
 	}
 	require.Error(t, (&Agent{HubURL: "https://x", Device: "Bad ID", Key: key}).Run(context.Background()))

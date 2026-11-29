@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://sub2api.local/schemas/plugin-manifest-v1.json",
-  "title": "Sub2API Plugin Manifest v1",
+  "$id": "https://t10sub2.local/schemas/plugin-manifest-v1.json",
+  "title": "T10Sub2 Plugin Manifest v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "id", "name", "version", "requires", "capabilities", "runtimes", "ui", "files"],
@@ -15,9 +15,9 @@
     "requires": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sub2api", "plugin_protocol", "transport_api", "ui_bridge"],
+      "required": ["t10sub2", "plugin_protocol", "transport_api", "ui_bridge"],
       "properties": {
-        "sub2api": { "type": "string", "minLength": 1 },
+        "t10sub2": { "type": "string", "minLength": 1 },
         "recommended_sub2api_version": { "type": "string" },
         "tested_sub2api_versions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "plugin_protocol": { "const": 1 },

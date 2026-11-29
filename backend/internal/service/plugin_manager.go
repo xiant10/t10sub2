@@ -20,9 +20,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	pluginv1 "github.com/Wei-Shaw/sub2api/pkg/pluginapi/v1"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	pluginv1 "github.com/xiant10/t10sub2/pkg/pluginapi/v1"
 )
 
 const (
@@ -30,7 +30,7 @@ const (
 	pluginUIAssetMaxBytes = 32 * 1024 * 1024
 	pluginReconcilePeriod = time.Second
 	pluginHealthTimeout   = 5 * time.Second
-	pluginUITokenPrefix   = "sub2api:plugin-ui:v1:"
+	pluginUITokenPrefix   = "t10sub2:plugin-ui:v1:"
 )
 
 type pluginRoute struct {
@@ -597,7 +597,7 @@ func (m *PluginManager) Enable(ctx context.Context, id int64, acceptUntested boo
 		return nil, errors.Join(errors.New(compatibility.Message), stateErr)
 	}
 	if !compatibility.Tested && !acceptUntested {
-		return nil, errors.New("插件未声明已测试当前 Sub2API 版本，需要管理员确认后启用")
+		return nil, errors.New("插件未声明已测试当前 T10Sub2 版本，需要管理员确认后启用")
 	}
 	installation, err = m.ensureLocalInstallation(ctx, installation)
 	if err != nil {

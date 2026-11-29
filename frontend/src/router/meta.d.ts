@@ -18,6 +18,8 @@ declare module 'vue-router' {
      * @default false
      */
     requiresAdmin?: boolean
+    /** An admin route that operators may also open. */
+    allowOperator?: boolean
 
     /**
      * Page title for this route

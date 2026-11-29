@@ -1,4 +1,4 @@
-## 1. sub2api
+## 1. t10sub2
 - [x] 1.1 `internal/pkg/egress`: settings, precedence, bypass, plain-text refusal
 - [x] 1.2 `gateway.egress.*` config, validation, environment variables, startup wiring
 - [x] 1.3 HTTP upstream (both TLS modes) and OpenAI WebSocket

@@ -7,7 +7,7 @@ export interface PluginCapability {
 }
 
 export interface PluginRequirements {
-  sub2api: string
+  t10sub2: string
   recommended_sub2api_version?: string
   tested_sub2api_versions?: string[]
   plugin_protocol: number

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	pluginv1 "github.com/Wei-Shaw/sub2api/pkg/pluginapi/v1"
+	pluginv1 "github.com/xiant10/t10sub2/pkg/pluginapi/v1"
 	hcplugin "github.com/hashicorp/go-plugin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

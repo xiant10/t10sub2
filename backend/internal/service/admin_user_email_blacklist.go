@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/logger"
+	"github.com/xiant10/t10sub2/internal/pkg/logger"
 )
 
 // MaxBatchDisableUsers 是单次批量禁用的用户数上限。

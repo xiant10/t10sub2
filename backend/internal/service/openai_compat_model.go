@@ -3,8 +3,8 @@ package service
 import (
 	"strings"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/apicompat"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/openai"
+	"github.com/xiant10/t10sub2/internal/pkg/apicompat"
+	"github.com/xiant10/t10sub2/internal/pkg/openai"
 )
 
 func NormalizeOpenAICompatRequestedModel(model string) string {

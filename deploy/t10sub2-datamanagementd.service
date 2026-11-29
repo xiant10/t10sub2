@@ -1,0 +1,22 @@
+[Unit]
+Description=T10Sub2 Data Management Daemon
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=t10sub2
+Group=t10sub2
+WorkingDirectory=/opt/t10sub2
+ExecStart=/opt/t10sub2/datamanagementd \
+  -socket-path /tmp/t10sub2-datamanagement.sock \
+  -sqlite-path /var/lib/t10sub2/datamanagement/datamanagementd.db \
+  -version 1.0.0
+Restart=always
+RestartSec=5s
+LimitNOFILE=100000
+NoNewPrivileges=true
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

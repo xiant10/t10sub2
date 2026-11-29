@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/websearch"
+	"github.com/xiant10/t10sub2/internal/pkg/websearch"
 	"github.com/stretchr/testify/require"
 )
 

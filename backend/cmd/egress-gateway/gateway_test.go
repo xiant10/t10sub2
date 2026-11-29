@@ -22,7 +22,7 @@ const testPassword = "0123456789abcdef01234567"
 
 func testEnv(over map[string]string) func(string) string {
 	env := map[string]string{
-		"EGRESS_USERNAME": "sub2api", "EGRESS_PASSWORD": testPassword,
+		"EGRESS_USERNAME": "t10sub2", "EGRESS_PASSWORD": testPassword,
 		"EGRESS_ALLOWED_HOSTS": "api.openai.com,*.googleapis.com", "EGRESS_ALLOW_PLAINTEXT": "true",
 	}
 	for k, v := range over {
@@ -77,7 +77,7 @@ func startGateway(t *testing.T, provider http.Handler, mutate func(*config)) (*h
 
 	proxy, err := url.Parse(gwSrv.URL)
 	require.NoError(t, err)
-	proxy.User = url.UserPassword("sub2api", testPassword)
+	proxy.User = url.UserPassword("t10sub2", testPassword)
 	tr := &http.Transport{Proxy: http.ProxyURL(proxy), TLSClientConfig: &tls.Config{RootCAs: up.Client().Transport.(*http.Transport).TLSClientConfig.RootCAs}}
 	tr.TLSClientConfig.RootCAs.AddCert(gwSrv.Certificate())
 	t.Cleanup(tr.CloseIdleConnections)

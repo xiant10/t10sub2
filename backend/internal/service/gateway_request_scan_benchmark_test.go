@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/domain"
+	"github.com/xiant10/t10sub2/internal/domain"
 )
 
 // buildGatewayRequestBenchmarkBody 生成 Codex / Claude Code 两种形态的大请求体。

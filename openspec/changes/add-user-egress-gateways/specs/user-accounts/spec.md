@@ -9,7 +9,7 @@ A user MUST be able to add, change and remove only their own accounts, and MUST 
 
 #### Scenario: Add an account
 - **WHEN** a user completes provider sign-in for a gateway they own
-- **THEN** sub2api MUST create the account, linked to that gateway and private to that user
+- **THEN** t10sub2 MUST create the account, linked to that gateway and private to that user
 
 #### Scenario: Gateway of another user
 - **WHEN** the request names a gateway the user does not own

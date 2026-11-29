@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/usagestats"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/pkg/usagestats"
+	"github.com/xiant10/t10sub2/internal/service"
 )
 
 // groupUsageRollupSnapshot 是一次汇总水位的快照。

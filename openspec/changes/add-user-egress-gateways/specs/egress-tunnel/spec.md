@@ -5,7 +5,7 @@ Carry provider connections to gateways behind NAT, without inbound access or per
 ## ADDED Requirements
 
 ### Requirement: Dial-out only
-A gateway MUST connect to sub2api over HTTPS and MUST NOT need an inbound port. Plain HTTP MUST be refused except to a loopback address.
+A gateway MUST connect to t10sub2 over HTTPS and MUST NOT need an inbound port. Plain HTTP MUST be refused except to a loopback address.
 
 #### Scenario: Gateway behind NAT
 - **WHEN** an enrolled gateway starts behind NAT

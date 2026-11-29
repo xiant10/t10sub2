@@ -27,11 +27,11 @@ import (
 	"testing"
 	"time"
 
-	appconfig "github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	"github.com/Wei-Shaw/sub2api/internal/pkg/tlsfingerprint"
-	"github.com/Wei-Shaw/sub2api/internal/repository"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	appconfig "github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	"github.com/xiant10/t10sub2/internal/pkg/tlsfingerprint"
+	"github.com/xiant10/t10sub2/internal/repository"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/net/http2"
 	"golang.org/x/net/http2/hpack"
@@ -233,7 +233,7 @@ func newTrustedCert(t *testing.T) tls.Certificate {
 	return tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}
 }
 
-// TestProviderSeesTheSameCall sends each kind of call with sub2api's real client,
+// TestProviderSeesTheSameCall sends each kind of call with t10sub2's real client,
 // directly and through the real gateway, and compares what the provider received.
 func TestProviderSeesTheSameCall(t *testing.T) {
 	port, calls := startRecordingProvider(t, localhostCert(t))
@@ -252,7 +252,7 @@ func TestProviderSeesTheSameCall(t *testing.T) {
 	t.Cleanup(gwSrv.Close)
 	proxy, err := url.Parse(gwSrv.URL)
 	require.NoError(t, err)
-	proxy.User = url.UserPassword("sub2api", testPassword)
+	proxy.User = url.UserPassword("t10sub2", testPassword)
 	hubProxy := startDialOut(t, gwCfg, nil).proxy
 	require.NoError(t, egress.Configure(egress.Options{RequireProxy: true}))
 	t.Cleanup(func() { _ = egress.Configure(egress.Options{}) })

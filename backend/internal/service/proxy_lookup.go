@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/egress"
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	"github.com/xiant10/t10sub2/internal/pkg/egress"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 )
 
 // ErrProxyUnavailable is returned when a configured proxy cannot be used. The call

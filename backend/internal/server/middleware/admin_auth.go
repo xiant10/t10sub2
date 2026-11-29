@@ -7,8 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/pkg/adminaccess"
-	"github.com/Wei-Shaw/sub2api/internal/service"
+	"github.com/xiant10/t10sub2/internal/pkg/adminaccess"
+	"github.com/xiant10/t10sub2/internal/pkg/operatoraccess"
+	"github.com/xiant10/t10sub2/internal/pkg/operatorscope"
+	"github.com/xiant10/t10sub2/internal/service"
 	"github.com/gin-gonic/gin"
 )
 
@@ -36,7 +38,7 @@ func adminAuth(
 		// WebSocket upgrade requests cannot set Authorization headers in browsers.
 		// For admin WebSocket endpoints (e.g. Ops realtime), allow passing the JWT via
 		// Sec-WebSocket-Protocol (subprotocol list) using a prefixed token item:
-		//   Sec-WebSocket-Protocol: sub2api-admin, jwt.<token>
+		//   Sec-WebSocket-Protocol: t10sub2-admin, jwt.<token>
 		if isWebSocketUpgradeRequest(c) {
 			if token := extractJWTFromWebSocketSubprotocol(c); token != "" {
 				if !validateJWTForAdmin(c, token, authService, userService, settingService, auditService) {
@@ -212,10 +214,13 @@ func validateJWTForAdmin(
 		return false
 	}
 
-	// 检查管理员权限
+	// 检查管理员权限。运营者只能调用为其开放的路由，并限定于自己的资源。
 	if !user.IsAdmin() {
-		AbortWithError(c, 403, "FORBIDDEN", "Admin access required")
-		return false
+		if !user.IsOperator() || !operatoraccess.RouteAllowed(c.Request.Method, c.FullPath()) {
+			AbortWithError(c, 403, "FORBIDDEN", "Admin access required")
+			return false
+		}
+		c.Request = c.Request.WithContext(operatorscope.With(c.Request.Context(), user.ID))
 	}
 
 	c.Set(string(ContextKeyUser), AuthSubject{

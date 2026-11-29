@@ -5,7 +5,7 @@
 - [x] 1.4 `cmd/egress-gateway`: dial-out mode, key generation, image
 - [x] 1.5 `internal/pkg/egress` and OpenAI circuit: hub gateways
 - [x] 1.6 `gateway.egress.hub.*` configuration and server wiring
-- [x] 1.7 Tests: authentication, limits, failures, end to end through sub2api's HTTP client
+- [x] 1.7 Tests: authentication, limits, failures, end to end through t10sub2's HTTP client
 - [x] 1.8 Load test against a mock provider: 50, 150, 300 streams; cut connection; hub restart
 - [ ] 1.9 Trial on a real Mac over a real network, mock provider first
 

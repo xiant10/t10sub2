@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	infraerrors "github.com/Wei-Shaw/sub2api/internal/pkg/errors"
+	infraerrors "github.com/xiant10/t10sub2/internal/pkg/errors"
 )
 
 // ErrNoPinnedCodexModelsAccounts signals that an enabled pinned-accounts

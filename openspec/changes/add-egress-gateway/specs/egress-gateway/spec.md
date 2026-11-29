@@ -9,7 +9,7 @@ When `gateway.egress.proxy_url` is set, covered provider calls without an accoun
 
 #### Scenario: Account without a proxy
 - **WHEN** an account without a proxy calls an https provider
-- **THEN** sub2api MUST open a CONNECT tunnel through the gateway and complete provider TLS itself
+- **THEN** t10sub2 MUST open a CONNECT tunnel through the gateway and complete provider TLS itself
 
 #### Scenario: Account with a proxy
 - **WHEN** the account has its own proxy
@@ -48,7 +48,7 @@ A call through a gateway MUST present the provider with the same TLS offer, HTTP
 
 #### Scenario: HTTP/2 errors through a tunnel
 - **WHEN** HTTP/2 errors repeat through one of our tunnels
-- **THEN** sub2api MUST keep using HTTP/2
+- **THEN** t10sub2 MUST keep using HTTP/2
 
 #### Scenario: Custom base URL
 - **WHEN** an account pinned to a tunnel has a custom base URL

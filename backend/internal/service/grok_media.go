@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Wei-Shaw/sub2api/internal/config"
-	"github.com/Wei-Shaw/sub2api/internal/util/responseheaders"
+	"github.com/xiant10/t10sub2/internal/config"
+	"github.com/xiant10/t10sub2/internal/util/responseheaders"
 	"github.com/gin-gonic/gin"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
@@ -945,7 +945,7 @@ func grokMediaSignedVideoContentURL(body []byte, requestID string) (string, erro
 	if rawURL == "" {
 		return "", nil
 	}
-	// An upstream Sub2API rewrites protected content URLs to its own proxy
+	// An upstream T10Sub2 rewrites protected content URLs to its own proxy
 	// endpoint. Treat that as an authenticated relay path, not as a signed URL;
 	// the caller will rebuild it against the configured account base URL and
 	// attach the upstream API key.

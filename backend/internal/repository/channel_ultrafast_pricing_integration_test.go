@@ -7,8 +7,8 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/Wei-Shaw/sub2api/internal/service"
-	dbmigrations "github.com/Wei-Shaw/sub2api/migrations"
+	"github.com/xiant10/t10sub2/internal/service"
+	dbmigrations "github.com/xiant10/t10sub2/migrations"
 	"github.com/stretchr/testify/require"
 )
 
