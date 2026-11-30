@@ -3,7 +3,7 @@ export default {
   description: '添加您自己的上游账号。仅您本人可用，且只通过您的网关访问上游。',
   add: '添加 Claude 账号',
   needGateway: '请先连接网关。添加账号需要您的网关在线。',
-  goToGateways: '前往我的网关',
+  goToGateways: '前往出口网关',
   empty: '还没有账号。',
   loading: '正在加载账号…',
   loadFailed: '无法加载账号，请重试。',

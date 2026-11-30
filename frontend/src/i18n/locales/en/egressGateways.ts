@@ -1,7 +1,7 @@
 export default {
-  title: 'My gateways',
-  description: 'Run a gateway on your own machine. Accounts linked to it reach their provider from your address.',
-  add: 'Add gateway',
+  title: 'Egress Gateways',
+  description: 'Run an egress gateway on your own machine. Accounts linked to it reach their provider from your address.',
+  add: 'Add egress gateway',
   limitReached: 'You have reached the maximum of {max} gateways.',
   empty: 'No gateways yet. Add one and run the command it gives you.',
   loading: 'Loading gateways…',

@@ -3,7 +3,7 @@ export default {
   description: 'Add your own provider accounts. They are private to you and reach the provider through your gateway only.',
   add: 'Add Claude account',
   needGateway: 'Connect a gateway first. Accounts need one of your gateways to be online.',
-  goToGateways: 'Open my gateways',
+  goToGateways: 'Open Egress Gateways',
   empty: 'No accounts yet.',
   loading: 'Loading accounts…',
   loadFailed: 'Unable to load your accounts. Please try again.',

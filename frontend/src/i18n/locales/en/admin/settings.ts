@@ -8,10 +8,16 @@ export default {
         features: 'Feature Switches',
         security: 'Security',
         users: 'Users',
-        gateway: 'Gateway',
+        gateway: 'API Forwarding',
         email: 'Email',
         backup: 'Backup',
         payment: 'Payment',
+      },
+      gatewayScopeNote: {
+        text: 'Controls upstream API request forwarding, timeouts, cooldowns, and scheduling. To manage outbound exit tunnels or proxy nodes, go to',
+        egressGateways: 'Egress Gateways',
+        or: 'or',
+        proxies: 'Proxies',
       },
       features: {
         channelMonitor: {

@@ -161,8 +161,33 @@
         </div>
         <!-- /Tab: Security — Admin API Key -->
 
-        <!-- Tab: Gateway -->
+        <!-- Tab: API Forwarding (gateway) -->
         <div v-show="activeTab === 'gateway'" class="space-y-6">
+          <div
+            class="flex items-start gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:border-dark-700 dark:bg-dark-800/60 dark:text-gray-300"
+          >
+            <Icon
+              name="infoCircle"
+              size="sm"
+              class="mt-0.5 flex-shrink-0 text-gray-400 dark:text-gray-500"
+            />
+            <p>
+              {{ t("admin.settings.gatewayScopeNote.text") }}
+              <router-link
+                to="/gateways"
+                class="font-medium text-primary-600 hover:underline dark:text-primary-400"
+              >
+                {{ t("admin.settings.gatewayScopeNote.egressGateways") }}
+              </router-link>
+              {{ t("admin.settings.gatewayScopeNote.or") }}
+              <router-link
+                to="/admin/proxies"
+                class="font-medium text-primary-600 hover:underline dark:text-primary-400"
+              >
+                {{ t("admin.settings.gatewayScopeNote.proxies") }}
+              </router-link>
+            </p>
+          </div>
           <!-- Overload Cooldown (529) Settings -->
           <div class="card">
             <div

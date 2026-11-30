@@ -1,7 +1,7 @@
 export default {
-  title: '我的网关',
-  description: '在自己的机器上运行网关，关联的账号将从您的网络地址访问上游。',
-  add: '添加网关',
+  title: '出口网关',
+  description: '在自己的机器上运行出口网关，关联的账号将从您的网络地址访问上游。',
+  add: '添加出口网关',
   limitReached: '已达到上限（{max} 个网关）。',
   empty: '还没有网关。添加一个并运行生成的命令。',
   loading: '正在加载网关…',

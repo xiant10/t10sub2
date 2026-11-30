@@ -8,10 +8,16 @@ export default {
         features: '功能开关',
         security: '安全与认证',
         users: '用户默认值',
-        gateway: '网关服务',
+        gateway: 'API 转发',
         email: '邮件设置',
         backup: '数据备份',
         payment: '支付设置',
+      },
+      gatewayScopeNote: {
+        text: '此处配置上游 API 请求转发、超时、冷却与调度策略。如需管理出口隧道或代理节点，请前往',
+        egressGateways: '出口网关',
+        or: '或',
+        proxies: '代理管理',
       },
       features: {
         channelMonitor: {
