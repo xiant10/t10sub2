@@ -11,6 +11,9 @@ import (
 	"go.uber.org/zap"
 )
 
+// gatewayTransportErrorTempUnschedDuration is how long an account is temporarily
+// unscheduled after a durable transport failure on the Anthropic, Bedrock, or Gemini path.
+const gatewayTransportErrorTempUnschedDuration = 10 * time.Minute
 // gatewayTransportFailoverBody is the Anthropic-format error body attached to
 // the failover error for a transport-level failure. Kept identical to the
 // legacy inline 502 body so the client-visible payload is unchanged if
@@ -58,8 +61,11 @@ func (s *GatewayService) handleUpstreamTransportError(ctx context.Context, c *gi
 	// Transport attempt left local validation; count Ollama Cloud activity.
 	scheduleOllamaCloudUsageActivity(s.deferredService, account)
 
-	if class := classifyUpstreamTransportError(err); class.Persistent {
-		s.tempUnscheduleTransportError(ctx, account, safeErr, class.Cooldown)
+	switch classifyUpstreamTransportError(err) {
+	case upstreamTransportEgressTunnel:
+		s.tempUnscheduleTransportError(ctx, account, safeErr, egressTunnelTempUnschedDuration)
+	case upstreamTransportReachability, upstreamTransportProxyAuth:
+		s.tempUnscheduleTransportError(ctx, account, safeErr, gatewayTransportErrorTempUnschedDuration)
 	}
 
 	return &UpstreamFailoverError{

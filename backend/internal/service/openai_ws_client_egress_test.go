@@ -22,8 +22,8 @@ import (
 
 func TestGatewayFailureDoesNotBenchAccount(t *testing.T) {
 	refused := &net.OpError{Op: "dial", Err: syscall.ECONNREFUSED}
-	require.True(t, classifyUpstreamTransportError(refused).Persistent)
-	require.False(t, classifyUpstreamTransportError(&egress.GatewayError{Err: refused}).Persistent)
+	require.Equal(t, upstreamTransportReachability, classifyUpstreamTransportError(refused))
+	require.Equal(t, upstreamTransportTransient, classifyUpstreamTransportError(&egress.GatewayError{Err: refused}))
 }
 
 func TestOpenAIWSDialUsesEgressGateway(t *testing.T) {
@@ -48,13 +48,11 @@ func TestOpenAIWSDialUsesEgressGateway(t *testing.T) {
 
 func TestTunnelFailureUsesShortCooldown(t *testing.T) {
 	refused := &net.OpError{Op: "dial", Err: syscall.ECONNREFUSED}
-	require.Equal(t, openAITransportErrorTempUnschedDuration, classifyUpstreamTransportError(refused).Cooldown)
+	require.Equal(t, upstreamTransportReachability, classifyUpstreamTransportError(refused))
 	tunnel := &egress.TunnelError{Proxy: "127.0.0.1:18081", Err: refused}
-	class := classifyUpstreamTransportError(tunnel)
-	require.True(t, class.Persistent)
-	require.Equal(t, egressTunnelTempUnschedDuration, class.Cooldown)
+	require.Equal(t, upstreamTransportEgressTunnel, classifyUpstreamTransportError(tunnel))
 	// The shared default gateway still never benches an account.
-	require.False(t, classifyUpstreamTransportError(&egress.GatewayError{Err: tunnel}).Persistent)
+	require.Equal(t, upstreamTransportTransient, classifyUpstreamTransportError(&egress.GatewayError{Err: tunnel}))
 }
 
 func TestOpenAIWSSilentTunnel(t *testing.T) {
